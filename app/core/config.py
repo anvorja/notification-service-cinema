@@ -13,11 +13,15 @@ class Settings(BaseSettings):
     KAFKA_API_SECRET: str = ""
     KAFKA_GROUP_ID: str = "notification-service-group"
 
+    # Recuerda qué correos ya salieron. Vacío: se envían igual, pero podría repetirse alguno.
+    REDIS_URL: str = ""
+
     # Email (Gmail SMTP)
     EMAIL_HOST: str = "smtp.gmail.com"
     EMAIL_PORT: int = 465
     EMAIL_USER: str
     EMAIL_APP_PASSWORD: str
+    EMAIL_CONCURRENCY: int = 5  # correos a la vez por copia; Gmail admite unas 15 conexiones en total
 
     SUPPORT_EMAIL: str = "support@cinema.com"
     FRONTEND_URL: str = "http://localhost:3000"

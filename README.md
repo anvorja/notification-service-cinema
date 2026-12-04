@@ -7,19 +7,18 @@ expone lógica de negocio propia ni tiene base de datos.
 ## Responsabilidad
 
 Puramente reactivo: consume eventos, renderiza una plantilla HTML y envía un
-correo. No valida reglas de negocio ni persiste estado — si el email falla,
-se loguea el error y se sigue (ver "Manejo de errores").
+correo. No valida reglas de negocio; si algo falla, ver "Envío masivo y fallos".
 
 ## Stack
 
 - FastAPI + Uvicorn, puerto **8001** (sin ruta pública vía Traefik — servicio interno)
 - `aiokafka` para el consumer
 - `aiosmtplib` + `jinja2` para el envío (plantillas HTML en `app/templates/`)
-- Sin base de datos propia (no usa Alembic ni psycopg2 pese a estar en `requirements.txt`)
+- Redis para no repetir correos; sin base de datos propia
 
 ## Eventos Kafka
 
-Consume (grupo `notification-service-group`):
+Consume:
 
 | Topic | Envía |
 |---|---|
@@ -36,17 +35,16 @@ posible conflicto de doble venta.
 Contrato completo de cada evento (payload, productor, semántica): ver
 `../kafka-schemas-cinema/event_contracts_operativos.md`.
 
-`auto_offset_reset="latest"` — al arrancar sin offsets previos no reenvía
-eventos históricos. El commit del offset es manual y ocurre siempre después
-de procesar el evento, incluso si el envío falla (ver abajo), para no
-reintentar indefinidamente un mensaje "envenenado".
+`auto_offset_reset="latest"` — al arrancar sin offsets previos no reenvía eventos históricos.
 
-## Manejo de errores
+## Envío masivo y fallos
 
-Si el envío de un email falla (SMTP caído, credenciales inválidas), se
-loguea como error pero el offset se comitea igual — **no hay reintento**. Es
-una decisión deliberada de este servicio: un correo transaccional perdido no
-debe bloquear la cola para los demás eventos.
+- **Varios a la vez:** cada copia envía `EMAIL_CONCURRENCY` correos en paralelo.
+- **Las contraseñas no hacen fila:** `auth.password_reset_requested` se lee aparte (grupo `<KAFKA_GROUP_ID>-password`).
+- **Proveedor caído o cupo agotado:** se reintenta cada 15 s; los correos esperan en Kafka.
+- **Dirección rechazada o mensaje roto:** se guarda en `<tema>.dlq`, sin detener a los demás.
+- **Sin repetidos:** Redis recuerda 7 días qué correos salieron. Si Redis no responde, se envía igual. Si una copia muere
+  justo entre enviar y anotarlo, el correo puede salir dos veces, con el mismo `Message-ID`.
 
 Si `EMAIL_USER` o `EMAIL_APP_PASSWORD` están vacíos, no se intenta conectar
 a SMTP: se loguea `SIMULATED EMAIL → To: ... | Subject: ...` y se considera
@@ -60,6 +58,8 @@ enviado. Útil para desarrollo local sin credenciales de Gmail reales.
 | `KAFKA_GROUP_ID` | Grupo de consumidor (default `notification-service-group`) |
 | `EMAIL_HOST` / `EMAIL_PORT` | Servidor SMTP (default Gmail, 465 SSL o 587 STARTTLS) |
 | `EMAIL_USER` / `EMAIL_APP_PASSWORD` | Credenciales SMTP — vacías = modo simulado |
+| `EMAIL_CONCURRENCY` | Correos a la vez por copia (default 5; Gmail admite unas 15 conexiones en total) |
+| `REDIS_URL` | Recuerda qué correos salieron; vacía, podría repetirse alguno |
 | `SUPPORT_EMAIL` | Email de soporte inyectado en las plantillas |
 | `FRONTEND_URL` | Base para el link de reseteo de contraseña |
 
@@ -69,8 +69,7 @@ Ver `.env.example` para la plantilla completa. `Settings.model_config` tiene
 
 ## Dependencias de red
 
-Ninguna. No llama por HTTP a otro microservicio — solo consume Kafka y habla
-SMTP hacia afuera.
+Kafka, Redis y el servidor SMTP. No llama por HTTP a otro microservicio.
 
 ## Correr en local
 

@@ -6,7 +6,7 @@ from contextlib import asynccontextmanager
 from fastapi import FastAPI
 from prometheus_fastapi_instrumentator import Instrumentator
 
-from app.kafka.consumer import start_consumer
+from app.kafka.consumer import start_consumers
 
 logging.basicConfig(
     level=logging.INFO,
@@ -21,7 +21,7 @@ _consumer_task: asyncio.Task | None = None
 async def lifespan(_app: FastAPI):
     global _consumer_task
     logger.info("Starting Notification Service...")
-    _consumer_task = asyncio.create_task(start_consumer())
+    _consumer_task = asyncio.create_task(start_consumers())
     logger.info("Notification Service ready — consuming Kafka events")
     yield
     logger.info("Shutting down Notification Service...")
