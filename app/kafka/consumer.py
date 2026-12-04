@@ -4,11 +4,12 @@ import json
 import logging
 import ssl
 
-from aiokafka import AIOKafkaConsumer
+from aiokafka import AIOKafkaConsumer, TopicPartition
 from aiokafka.errors import KafkaConnectionError
 
 from app.core.config import settings
 from app.services.email_service import (
+    EmailUnavailable,
     send_purchase_confirmation,
     send_refund_confirmation,
     send_password_reset_email,
@@ -20,6 +21,28 @@ TOPICS = ["purchase.confirmed", "order.refunded", "auth.password_reset_requested
 
 # How long to wait before restarting the consumer after a failure
 _RESTART_DELAY_SECONDS = 10
+# Cuánto esperar si el servidor de correo no responde
+_RETRY_DELAY_SECONDS = 15
+
+
+_SENDERS = {
+    "purchase.confirmed": send_purchase_confirmation,
+    "order.refunded": send_refund_confirmation,
+    "auth.password_reset_requested": send_password_reset_email,
+}
+
+
+async def _process(msg) -> None:
+    """Lanza EmailUnavailable si el correo se puede reintentar. Lo demás se registra y se sigue."""
+    try:
+        event = json.loads(msg.value)
+        sent = await _SENDERS[msg.topic](event)
+        logger.info("%s | topic=%s | order_id=%s", "Correo enviado" if sent else "Correo NO enviado",
+                    msg.topic, event.get("order_id"))
+    except EmailUnavailable:
+        raise
+    except Exception as exc:
+        logger.error("Mensaje descartado | topic=%s | offset=%s | %r", msg.topic, msg.offset, exc)
 
 
 async def _run_consumer() -> None:
@@ -34,13 +57,17 @@ async def _run_consumer() -> None:
         sasl_plain_password=settings.KAFKA_API_SECRET,
         ssl_context=ssl_context,
         group_id=settings.KAFKA_GROUP_ID,
+        retry_backoff_ms=1000,  # con Kafka caído, un intento por segundo y no cientos
         # Evita reenviar correos históricos cuando arranca un consumer sin offsets previos.
         auto_offset_reset="latest",
-        value_deserializer=lambda v: json.loads(v.decode("utf-8")),
         enable_auto_commit=False,
     )
 
     await consumer.start()
+    # Fija el punto de partida: sin él, un reinicio antes del primer mensaje se saltaría lo que llegó entretanto.
+    for partition in consumer.assignment():
+        await consumer.position(partition)
+    await consumer.commit()
     logger.info(
         "Notification consumer started | topics=%s | group=%s",
         TOPICS,
@@ -49,50 +76,14 @@ async def _run_consumer() -> None:
 
     try:
         async for msg in consumer:
-            topic = msg.topic
-            payload = msg.value
-            order_id = payload.get("order_id", "?")
-
-            logger.info(
-                "Event received | topic=%s | order_id=%s | user=%s",
-                topic,
-                order_id,
-                payload.get("user_email", "?"),
-            )
-
             try:
-                if topic == "purchase.confirmed":
-                    success = await send_purchase_confirmation(payload)
-                    if success:
-                        logger.info("Confirmation email sent | order_id=%s", order_id)
-                    else:
-                        logger.error("Email failed | order_id=%s — will NOT retry (offset committed)", order_id)
-
-                elif topic == "order.refunded":
-                    success = await send_refund_confirmation(payload)
-                    if success:
-                        logger.info("Refund email sent | order_id=%s", order_id)
-                    else:
-                        logger.error("Refund email failed | order_id=%s — will NOT retry (offset committed)", order_id)
-
-                elif topic == "auth.password_reset_requested":
-                    success = await send_password_reset_email(payload)
-                    if success:
-                        logger.info("Password reset email sent | user=%s", payload.get("user_email", "?"))
-                    else:
-                        logger.error("Password reset email failed | user=%s", payload.get("user_email", "?"))
-
-                # Commit offset only after processing (manual commit)
-                await consumer.commit()
-
-            except Exception as e:
-                logger.error(
-                    "Unhandled error processing event | topic=%s | order_id=%s | error=%s",
-                    topic, order_id, e,
-                )
-                # Still commit to avoid infinite retry on poison pill messages
-                await consumer.commit()
-
+                await _process(msg)
+            except EmailUnavailable as exc:
+                logger.error("Correo no disponible, se reintenta en %ds: %s", _RETRY_DELAY_SECONDS, exc)
+                await asyncio.sleep(_RETRY_DELAY_SECONDS)
+                consumer.seek(TopicPartition(msg.topic, msg.partition), msg.offset)
+                continue
+            await consumer.commit()
     finally:
         await consumer.stop()
         logger.info("Notification consumer stopped")
