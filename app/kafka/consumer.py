@@ -1,10 +1,12 @@
 # app/kafka/consumer.py
 import asyncio
+import hashlib
 import json
 import logging
 import ssl
+from datetime import datetime, timezone
 
-from aiokafka import AIOKafkaConsumer, TopicPartition
+from aiokafka import AIOKafkaConsumer, AIOKafkaProducer
 from aiokafka.errors import CommitFailedError, KafkaConnectionError
 
 from app.core.config import settings
@@ -14,16 +16,20 @@ from app.services.email_service import (
     send_refund_confirmation,
     send_password_reset_email,
 )
+from app.services.sent import Mail, claim, mark_sent, release
 
 logger = logging.getLogger(__name__)
 
-TOPICS = ["purchase.confirmed", "order.refunded", "auth.password_reset_requested"]
+# Las contraseñas van aparte: en un estreno no esperan detrás de miles de confirmaciones.
+GROUPS = {
+    settings.KAFKA_GROUP_ID: ["purchase.confirmed", "order.refunded"],
+    f"{settings.KAFKA_GROUP_ID}-password": ["auth.password_reset_requested"],
+}
 
 # How long to wait before restarting the consumer after a failure
 _RESTART_DELAY_SECONDS = 10
 # Cuánto esperar si el servidor de correo no responde
 _RETRY_DELAY_SECONDS = 15
-
 
 _SENDERS = {
     "purchase.confirmed": send_purchase_confirmation,
@@ -32,17 +38,71 @@ _SENDERS = {
 }
 
 
-async def _process(msg) -> None:
-    """Lanza EmailUnavailable si el correo se puede reintentar. Lo demás se registra y se sigue."""
+def _connection() -> dict:
+    return {
+        "bootstrap_servers": settings.KAFKA_BOOTSTRAP_SERVERS,
+        "security_protocol": settings.KAFKA_SECURITY_PROTOCOL,
+        "sasl_mechanism": "PLAIN",
+        "sasl_plain_username": settings.KAFKA_API_KEY,
+        "sasl_plain_password": settings.KAFKA_API_SECRET,
+        "ssl_context": ssl.create_default_context(),
+    }
+
+
+async def _set_aside(msg, error: Exception) -> None:
+    """Lo guarda en <tema>.dlq para revisarlo y reenviarlo."""
+    body = {
+        "original_topic": msg.topic,
+        "original_payload": (msg.value or b"").decode("utf-8", errors="replace"),
+        "error": repr(error),
+        "failed_at": datetime.now(timezone.utc).isoformat(),
+    }
+    async with AIOKafkaProducer(**_connection(), acks="all", request_timeout_ms=5000) as producer:
+        await asyncio.wait_for(producer.send_and_wait(f"{msg.topic}.dlq", json.dumps(body).encode()), 10)
+
+
+def _key(msg) -> str:
+    """Un solo correo de cada tipo por compra, aunque el mensaje se publique dos veces."""
     try:
-        event = json.loads(msg.value)
-        sent = await _SENDERS[msg.topic](event)
-        logger.info("%s | topic=%s | order_id=%s", "Correo enviado" if sent else "Correo NO enviado",
-                    msg.topic, event.get("order_id"))
-    except EmailUnavailable:
-        raise
-    except Exception as exc:
-        logger.error("Mensaje descartado | topic=%s | offset=%s | %r", msg.topic, msg.offset, exc)
+        order = json.loads(msg.value).get("order_id")
+    except (ValueError, AttributeError):
+        order = None
+    return f"mail:{msg.topic}:{order or hashlib.sha256(msg.value or b'').hexdigest()}"
+
+
+async def _deliver(msg) -> int:
+    """Segundos que hay que esperar para reintentarlo. 0: no hay nada más que hacer."""
+    key = _key(msg)
+    state = await claim(key)
+    if state is not Mail.PENDING:
+        return 0 if state is Mail.SENT else 1
+    try:
+        await _SENDERS[msg.topic](json.loads(msg.value))
+        logger.info("Correo enviado | %s", key)
+    except EmailUnavailable as exc:
+        logger.error("Correo no disponible, se reintenta en %ds: %s", _RETRY_DELAY_SECONDS, exc)
+        await release(key)
+        return _RETRY_DELAY_SECONDS
+    except Exception as exc:  # dirección rechazada o mensaje roto: reintentar no sirve, pero no se pierde
+        logger.error("Correo apartado en la cola de errores | %s | %r", key, exc)
+        try:
+            await _set_aside(msg, exc)
+        except Exception as kafka_error:
+            logger.error("No se pudo apartar, se reintenta: %r", kafka_error)
+            await release(key)
+            return _RETRY_DELAY_SECONDS
+    await mark_sent(key)
+    return 0
+
+
+async def _deliver_batch(consumer: AIOKafkaConsumer, batch: dict) -> int:
+    """Envía varios a la vez y deja cada partición en el primero que falló."""
+    results = await asyncio.gather(*(asyncio.gather(*map(_deliver, messages)) for messages in batch.values()))
+    for (partition, messages), waits in zip(batch.items(), results, strict=True):
+        failed = next((msg for msg, wait in zip(messages, waits, strict=True) if wait), None)
+        if failed and partition in consumer.assignment():
+            consumer.seek(partition, failed.offset)
+    return max(map(max, results))
 
 
 async def _commit(consumer: AIOKafkaConsumer) -> None:
@@ -53,18 +113,12 @@ async def _commit(consumer: AIOKafkaConsumer) -> None:
         logger.warning("El mensaje lo volverá a leer otra copia del servicio")
 
 
-async def _run_consumer() -> None:
+async def _run_consumer(group: str, topics: list[str]) -> None:
     """Single consumer lifecycle: connect → consume → stop."""
-    ssl_context = ssl.create_default_context()
     consumer = AIOKafkaConsumer(
-        *TOPICS,
-        bootstrap_servers=settings.KAFKA_BOOTSTRAP_SERVERS,
-        security_protocol=settings.KAFKA_SECURITY_PROTOCOL,
-        sasl_mechanism="PLAIN",
-        sasl_plain_username=settings.KAFKA_API_KEY,
-        sasl_plain_password=settings.KAFKA_API_SECRET,
-        ssl_context=ssl_context,
-        group_id=settings.KAFKA_GROUP_ID,
+        *topics,
+        **_connection(),
+        group_id=group,
         retry_backoff_ms=1000,  # con Kafka caído, un intento por segundo y no cientos
         request_timeout_ms=15_000,  # un nodo que muere sin avisar no contesta nunca: no esperarlo 40 s
         metadata_max_age_ms=30_000,  # cada cuánto busca temas nuevos: con el valor de fábrica tardaba 5 minutos
@@ -80,26 +134,27 @@ async def _run_consumer() -> None:
     await _commit(consumer)
     logger.info(
         "Notification consumer started | topics=%s | group=%s",
-        TOPICS,
-        settings.KAFKA_GROUP_ID,
+        topics,
+        group,
     )
 
     try:
-        async for msg in consumer:
-            try:
-                await _process(msg)
-            except EmailUnavailable as exc:
-                logger.error("Correo no disponible, se reintenta en %ds: %s", _RETRY_DELAY_SECONDS, exc)
-                await asyncio.sleep(_RETRY_DELAY_SECONDS)
-                consumer.seek(TopicPartition(msg.topic, msg.partition), msg.offset)
-                continue
-            await _commit(consumer)
+        while True:
+            batch = await consumer.getmany(timeout_ms=1000, max_records=settings.EMAIL_CONCURRENCY)
+            if batch:
+                wait = await _deliver_batch(consumer, batch)
+                await _commit(consumer)
+                await asyncio.sleep(wait)
     finally:
         await consumer.stop()
         logger.info("Notification consumer stopped")
 
 
-async def start_consumer() -> None:
+async def start_consumers() -> None:
+    await asyncio.gather(*(_supervise(group, topics) for group, topics in GROUPS.items()))
+
+
+async def _supervise(group: str, topics: list[str]) -> None:
     """
     Consumer supervisor loop. Restarts the consumer if it crashes.
     Runs indefinitely until the task is cancelled by the app lifespan.
@@ -113,7 +168,7 @@ async def start_consumer() -> None:
 
     while True:
         try:
-            await _run_consumer()
+            await _run_consumer(group, topics)
             # _run_consumer exited cleanly (only happens on CancelledError propagation)
             break
         except asyncio.CancelledError:
