@@ -52,6 +52,10 @@ def _format_show_date(iso_date: str | None) -> str:
         return iso_date
 
 
+class EmailUnavailable(Exception):
+    """El servidor de correo no responde: se puede reintentar más tarde."""
+
+
 async def _send_raw_email(subject: str, html_content: str, to_email: str) -> bool:
     """Low-level SMTP send. Handles both port 465 (SSL) and 587 (STARTTLS)."""
     try:
@@ -85,9 +89,12 @@ async def _send_raw_email(subject: str, html_content: str, to_email: str) -> boo
         logger.info("Email sent → %s", to_email)
         return True
 
-    except Exception as e:
-        logger.error("Error sending email to %s: %s", to_email, e)
+    except (aiosmtplib.SMTPRecipientsRefused, aiosmtplib.SMTPDataError) as e:
+        # El servidor rechaza este correo: repetirlo no sirve.
+        logger.error("Correo rechazado | %s", e)
         return False
+    except (aiosmtplib.SMTPException, OSError) as e:
+        raise EmailUnavailable(str(e)) from e
 
 
 async def send_refund_confirmation(event: dict) -> bool:
@@ -123,6 +130,8 @@ async def send_refund_confirmation(event: dict) -> bool:
         subject = f"Reembolso Procesado #{event.get('order_id')} - Cinema Tickets"
         return await _send_raw_email(subject, html, event["user_email"])
 
+    except EmailUnavailable:
+        raise
     except Exception as e:
         logger.error("Error building refund confirmation email: %s", e)
         return False
@@ -150,6 +159,8 @@ async def send_password_reset_email(event: dict) -> bool:
         subject = "Restablece tu contraseña - Cinema Tickets"
         return await _send_raw_email(subject, html, event["user_email"])
 
+    except EmailUnavailable:
+        raise
     except Exception as e:
         logger.error("Error building password reset email: %s", e)
         return False
@@ -209,6 +220,8 @@ async def send_purchase_confirmation(event: dict) -> bool:
         subject = f"Confirmación de Compra #{event.get('order_id')} - Cinema Tickets"
         return await _send_raw_email(subject, html, event["user_email"])
 
+    except EmailUnavailable:
+        raise
     except Exception as e:
         logger.error("Error building purchase confirmation email: %s", e)
         return False
