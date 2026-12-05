@@ -53,9 +53,11 @@ def correr(coro_fn, con_redis=True):
 
 
 class Mensaje:
-    def __init__(self, topic, payload, offset=0):
+    """Como un ConsumerRecord de aiokafka: headers es una tupla de (nombre, bytes)."""
+    def __init__(self, topic, payload, offset=0, headers=()):
         self.topic = topic
         self.offset = offset
+        self.headers = headers
         self.value = payload if isinstance(payload, bytes) else json.dumps(payload).encode()
 
 

@@ -8,10 +8,9 @@ from prometheus_fastapi_instrumentator import Instrumentator
 
 from app.kafka.consumer import start_consumers
 
-logging.basicConfig(
-    level=logging.INFO,
-    format="%(asctime)s - %(name)s - %(levelname)s - %(message)s",
-)
+from app.core import telemetry
+
+telemetry.setup_logging()
 logger = logging.getLogger(__name__)
 
 _consumer_task: asyncio.Task | None = None
@@ -36,6 +35,8 @@ async def lifespan(_app: FastAPI):
 app = FastAPI(title="Notification Service", lifespan=lifespan)
 
 # Métricas de Prometheus (latencia/conteo por endpoint) en /metrics
+telemetry.setup(app, "notification-service")
+
 Instrumentator().instrument(app).expose(app)
 
 

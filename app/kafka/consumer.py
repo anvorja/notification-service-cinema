@@ -10,6 +10,7 @@ from aiokafka import AIOKafkaConsumer, AIOKafkaProducer
 from aiokafka.errors import CommitFailedError, KafkaConnectionError
 
 from app.core.config import settings
+from app.core.telemetry import consuming, kafka_headers
 from app.kafka.contracts import checked
 from app.services.email_service import (
     EmailUnavailable,
@@ -59,7 +60,8 @@ async def _set_aside(msg, error: Exception) -> None:
         "failed_at": datetime.now(timezone.utc).isoformat(),
     }
     async with AIOKafkaProducer(**_connection(), acks="all", request_timeout_ms=5000) as producer:
-        await asyncio.wait_for(producer.send_and_wait(f"{msg.topic}.dlq", json.dumps(body).encode()), 10)
+        await asyncio.wait_for(producer.send_and_wait(f"{msg.topic}.dlq", json.dumps(body).encode(),
+                                                                 headers=kafka_headers()), 10)
 
 
 def _key(msg) -> str:
@@ -73,6 +75,11 @@ def _key(msg) -> str:
 
 async def _deliver(msg) -> int:
     """Segundos que hay que esperar para reintentarlo. 0: no hay nada más que hacer."""
+    with consuming(msg.topic, msg.headers):
+        return await _deliver_traced(msg)
+
+
+async def _deliver_traced(msg) -> int:
     key = _key(msg)
     state = await claim(key)
     if state is not Mail.PENDING:
