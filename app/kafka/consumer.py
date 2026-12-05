@@ -10,6 +10,7 @@ from aiokafka import AIOKafkaConsumer, AIOKafkaProducer
 from aiokafka.errors import CommitFailedError, KafkaConnectionError
 
 from app.core.config import settings
+from app.kafka.contracts import checked
 from app.services.email_service import (
     EmailUnavailable,
     send_purchase_confirmation,
@@ -77,7 +78,7 @@ async def _deliver(msg) -> int:
     if state is not Mail.PENDING:
         return 0 if state is Mail.SENT else 1
     try:
-        await _SENDERS[msg.topic](json.loads(msg.value))
+        await _SENDERS[msg.topic](checked(msg.topic, msg.value))
         logger.info("Correo enviado | %s", key)
     except EmailUnavailable as exc:
         logger.error("Correo no disponible, se reintenta en %ds: %s", _RETRY_DELAY_SECONDS, exc)
