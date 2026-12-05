@@ -102,6 +102,28 @@ TEST_REDIS_URL=redis://localhost:56379/15 pytest -q
 Ignoran `REDIS_URL`, las credenciales de correo y el `.env`, y usan `TEST_REDIS_URL`: nunca tocan el Redis de
 desarrollo. En CI corren en el job «Calidad y build», con Redis como contenedor del job.
 
+## Ver los correos en un buzón real
+
+`scripts/` dispara cada correo de punta a punta en el entorno local (`infra-cinema/docker-compose.dev.yml`), para ver
+cómo se ve en Gmail, Outlook o el celular. `DESTINO` es el correo de una cuenta que ya existe en el entorno local; el
+correo sale por el SMTP que tenga configurado notification.
+
+| Script | Qué hace | Correo |
+|---|---|---|
+| `comprar.sh` | Compra 2 boletas de la primera función disponible y abre el pago en el sandbox de Wompi (tarjeta 4242 4242 4242 4242, fecha futura, CVC 123). Espera la confirmación. | Compra, con el QR de cada boleta |
+| `reembolso.sh` | Cancela la compra confirmada más reciente de la cuenta (o `ORDEN=<id>`) y payment la devuelve en el sandbox. **Cancela la compra de verdad.** | Reembolso |
+| `contrasena.sh` | Pide el cambio como «¿Olvidaste tu contraseña?». Borra la espera de 15 minutos en el Redis local para poder repetirlo (`ESPERA=1` la respeta). | Enlace para restablecer la contraseña |
+
+```bash
+DESTINO=<correo de la cuenta> bash scripts/comprar.sh
+DESTINO=<correo de la cuenta> bash scripts/reembolso.sh
+DESTINO=<correo de la cuenta> bash scripts/contrasena.sh
+```
+
+Opcionales de `comprar.sh`: `FUNCION=<id>` y `SILLAS=H7,H8`. Solo sirven en local: la sesión la emite auth-service
+dentro de su contenedor, sin la contraseña de la cuenta. El correo de destino va en la variable, nunca en el script, y
+la URL de Wompi que se muestra no lo lleva.
+
 ## Flujo de trabajo: Gitflow
 
 | Rama        | Sale de   | Entra a (vía PR)         | Método en GitHub | Para |
