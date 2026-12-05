@@ -120,3 +120,18 @@ def test_sin_credenciales_no_envia_nada(smtp, monkeypatch):
     monkeypatch.setattr(settings, "EMAIL_USER", "")
     asyncio.run(email_service.send_purchase_confirmation(COMPRA))
     assert smtp.mensajes == []
+
+
+def test_el_qr_va_dentro_del_correo_y_no_sale_a_otro_servidor(smtp):
+    asyncio.run(email_service.send_purchase_confirmation(COMPRA))
+    [msg] = smtp.mensajes
+    cuerpo = html(msg)
+    assert "qrserver" not in cuerpo and "http" not in re.findall(r'<img src="([^"]+)"', cuerpo)[0]
+    imagenes = {p["Content-ID"]: p.get_payload(decode=True) for p in msg.get_payload()[1:]}
+    assert set(imagenes) == {"<qr0@cinemaplus>", "<qr1@cinemaplus>"}
+    assert 'src="cid:qr0@cinemaplus"' in cuerpo and 'src="cid:qr1@cinemaplus"' in cuerpo
+    # Cada imagen es el QR del código de su boleta, en el mismo orden.
+    assert imagenes["<qr0@cinemaplus>"] == email_service._qr_png("CINE-AAA111")
+    assert imagenes["<qr1@cinemaplus>"] == email_service._qr_png("CINE-BBB222")
+    assert imagenes["<qr0@cinemaplus>"].startswith(b"\x89PNG")
+

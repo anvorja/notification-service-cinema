@@ -4,13 +4,16 @@
 # Trabaja con dicts planos del evento Kafka — sin modelos SQLAlchemy ni acceso a BD.
 import asyncio
 import hashlib
+import io
 import logging
 import os
 from datetime import date, datetime, timezone
+from email.mime.image import MIMEImage
 from email.mime.multipart import MIMEMultipart
 from email.mime.text import MIMEText
 
 import aiosmtplib
+import segno
 from jinja2 import Environment, FileSystemLoader, select_autoescape
 from zoneinfo import ZoneInfo
 
@@ -68,19 +71,40 @@ def _is_final(error: aiosmtplib.SMTPRecipientsRefused | aiosmtplib.SMTPDataError
     return all(reason.code >= 500 and "5.4.5" not in str(reason.message) for reason in reasons)
 
 
-async def _send_raw_email(subject: str, html_content: str, to_email: str) -> None:
-    """Handles both port 465 (SSL) and 587 (STARTTLS)."""
-    if not settings.EMAIL_USER or not settings.EMAIL_APP_PASSWORD:
-        logger.info("SIMULATED EMAIL → Subject: %s", subject)
-        return
+def _qr_png(data: str) -> bytes:
+    """El QR de una boleta, hecho aquí: el código con el que se entra a la sala no sale a ningún servicio externo."""
+    buffer = io.BytesIO()
+    segno.make(data, error="m", micro=False).save(buffer, kind="png", scale=4, border=2)
+    return buffer.getvalue()
 
-    msg = MIMEMultipart("alternative")
+
+def _build_message(subject: str, html_content: str, to_email: str, images: dict[str, bytes]) -> MIMEMultipart:
+    """
+    Las imágenes van adjuntas y el HTML las nombra con cid:. Gmail y Outlook no muestran imágenes en data:,
+    y un enlace a otro servidor le entregaría el contenido a un tercero.
+    """
+    msg = MIMEMultipart("related")
     msg["From"] = f'"Cinema Tickets" <{settings.EMAIL_USER}>'
     msg["To"] = to_email
     msg["Subject"] = subject
     # Siempre el mismo para el mismo correo: si saliera dos veces, el buzón puede reconocerlo.
     msg["Message-ID"] = f"<{hashlib.sha256((to_email + html_content).encode()).hexdigest()}@{settings.EMAIL_USER.split('@')[-1]}>"
     msg.attach(MIMEText(html_content, "html", "utf-8"))
+    for cid, png in images.items():
+        image = MIMEImage(png, "png")
+        image["Content-ID"] = f"<{cid}>"
+        image.add_header("Content-Disposition", "inline", filename=f"{cid.split('@')[0]}.png")
+        msg.attach(image)
+    return msg
+
+
+async def _send_raw_email(subject: str, html_content: str, to_email: str, images: dict[str, bytes] | None = None) -> None:
+    """Handles both port 465 (SSL) and 587 (STARTTLS)."""
+    if not settings.EMAIL_USER or not settings.EMAIL_APP_PASSWORD:
+        logger.info("SIMULATED EMAIL → Subject: %s", subject)
+        return
+
+    msg = _build_message(subject, html_content, to_email, images or {})
 
     try:
         async with asyncio.timeout(45), aiosmtplib.SMTP(
@@ -165,7 +189,9 @@ async def send_purchase_confirmation(event: dict) -> None:
     purchase_date, purchase_time = _format_datetime(
         event.get("purchase_created_at", "")
     )
-    tickets = event.get("tickets", [])
+    # Cada boleta lleva su QR adjunto; el cid usa la posición, no el código, para que el mensaje no pueda alterarlo.
+    tickets = [{**t, "qr_cid": f"qr{i}@cinemaplus"} for i, t in enumerate(event.get("tickets", []))]
+    images = {t["qr_cid"]: _qr_png(str(t.get("code", ""))) for t in tickets}
 
     logger.info(
         "Building purchase confirmation email | order_id=%s | tickets_count=%d | tickets=%s",
@@ -203,4 +229,4 @@ async def send_purchase_confirmation(event: dict) -> None:
     html = template.render(**template_data)
 
     subject = f"Confirmación de Compra #{event.get('order_id')} - Cinema Tickets"
-    await _send_raw_email(subject, html, event["user_email"])
+    await _send_raw_email(subject, html, event["user_email"], images)
