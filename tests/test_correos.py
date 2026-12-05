@@ -1,0 +1,122 @@
+"""Qué dice cada correo y cómo se clasifica un error del servidor de correo."""
+import asyncio
+import re
+from types import SimpleNamespace
+
+import aiosmtplib
+import pytest
+
+from app.core.config import settings
+from app.services import email_service
+from app.services.email_service import EmailRejected, EmailUnavailable
+from tests.conftest import COMPRA
+
+
+@pytest.fixture
+def smtp(monkeypatch):
+    """Servidor de correo simulado. smtp.error: lo que lanza al enviar."""
+    estado = SimpleNamespace(error=None, mensajes=[])
+
+    class SMTP:
+        def __init__(self, **kw):
+            estado.conexion = kw
+
+        async def __aenter__(self):
+            return self
+
+        async def __aexit__(self, *exc):
+            return False
+
+        async def login(self, user, password):
+            pass
+
+        async def send_message(self, msg):
+            if estado.error:
+                raise estado.error
+            estado.mensajes.append(msg)
+
+    monkeypatch.setattr(email_service.aiosmtplib, "SMTP", SMTP)
+    monkeypatch.setattr(settings, "EMAIL_USER", "boletas@cinemaplus.co")
+    monkeypatch.setattr(settings, "EMAIL_APP_PASSWORD", "clave-de-pruebas")
+    return estado
+
+
+def html(msg):
+    return msg.get_payload()[0].get_payload(decode=True).decode()
+
+
+def test_confirmacion_de_compra(smtp):
+    asyncio.run(email_service.send_purchase_confirmation(COMPRA))
+    [msg] = smtp.mensajes
+    assert msg["To"] == "ana@cinemaplus.co" and msg["Subject"] == "Confirmación de Compra #41 - Cinema Tickets"
+    cuerpo = html(msg)
+    assert "$45,700 COP" in cuerpo and "CINE-AAA111" in cuerpo and "CINE-BBB222" in cuerpo
+    assert "06/12/2026" in cuerpo and "Unicentro" in cuerpo and "4242" in cuerpo
+    # 01:30 UTC del 5 de diciembre son las 20:30 del 4 en Bogotá.
+    assert "04/12/2026" in cuerpo and "20:30" in cuerpo
+
+
+def test_compra_sin_funcion_dice_por_confirmar(smtp):
+    evento = {k: v for k, v in COMPRA.items() if k not in ("theater_name", "show_date", "show_time")}
+    asyncio.run(email_service.send_purchase_confirmation(evento))
+    assert html(smtp.mensajes[0]).count("Por confirmar") >= 3
+
+
+def test_los_datos_del_cliente_no_inyectan_html(smtp):
+    asyncio.run(email_service.send_purchase_confirmation(COMPRA | {"customer_name": "<script>x()</script>"}))
+    cuerpo = html(smtp.mensajes[0])
+    assert "<script>x()" not in cuerpo and "&lt;script&gt;" in cuerpo
+
+
+def test_reembolso(smtp):
+    asyncio.run(email_service.send_refund_confirmation({
+        "order_id": 41, "user_email": "ana@cinemaplus.co", "movie_title": "Dune", "quantity": 2,
+        "total_amount": 45700, "transaction_id": "wompi-123", "cancelled_at": "2026-12-05T15:00:00Z",
+    }))
+    cuerpo = html(smtp.mensajes[0])
+    assert smtp.mensajes[0]["Subject"] == "Reembolso Procesado #41 - Cinema Tickets"
+    assert "$45,700 COP" in cuerpo and "05/12/2026" in cuerpo
+
+
+def test_restablecer_contrasena_lleva_el_enlace(smtp):
+    asyncio.run(email_service.send_password_reset_email(
+        {"user_email": "ana@cinemaplus.co", "customer_name": "Ana", "reset_token": "tok-123"},
+    ))
+    assert "https://cinema.pruebas/reset-password?token=tok-123" in html(smtp.mensajes[0])
+
+
+def test_el_mismo_correo_lleva_el_mismo_message_id(smtp):
+    # Si saliera dos veces, el buzón puede reconocerlo como repetido.
+    for _ in range(2):
+        asyncio.run(email_service.send_purchase_confirmation(COMPRA))
+    a, b = smtp.mensajes
+    assert a["Message-ID"] == b["Message-ID"] and re.fullmatch(r"<[0-9a-f]{64}@cinemaplus\.co>", a["Message-ID"])
+
+
+def test_puerto_465_usa_tls_y_587_starttls(smtp, monkeypatch):
+    asyncio.run(email_service.send_password_reset_email({"user_email": "a@cinemaplus.co", "reset_token": "t"}))
+    assert (smtp.conexion["use_tls"], smtp.conexion["start_tls"]) == (True, False)
+    monkeypatch.setattr(settings, "EMAIL_PORT", 587)
+    asyncio.run(email_service.send_password_reset_email({"user_email": "a@cinemaplus.co", "reset_token": "t"}))
+    assert (smtp.conexion["use_tls"], smtp.conexion["start_tls"]) == (False, True)
+
+
+@pytest.mark.parametrize(("error", "esperado"), [
+    (aiosmtplib.SMTPRecipientsRefused([aiosmtplib.SMTPRecipientRefused(550, "5.1.1 no existe", "x@y.co")]),
+     EmailRejected),
+    (aiosmtplib.SMTPRecipientsRefused([aiosmtplib.SMTPRecipientRefused(450, "4.2.1 intente luego", "x@y.co")]),
+     EmailUnavailable),
+    (aiosmtplib.SMTPDataError(550, "5.4.5 Daily sending quota exceeded"), EmailUnavailable),
+    (aiosmtplib.SMTPServerDisconnected("se cayó"), EmailUnavailable),
+    (OSError("sin red"), EmailUnavailable),
+])
+def test_cada_error_del_servidor_se_clasifica(smtp, error, esperado):
+    smtp.error = error
+    with pytest.raises(esperado):
+        asyncio.run(email_service.send_purchase_confirmation(COMPRA))
+
+
+def test_sin_credenciales_no_envia_nada(smtp, monkeypatch):
+    monkeypatch.setattr(settings, "EMAIL_USER", "")
+    asyncio.run(email_service.send_purchase_confirmation(COMPRA))
+    assert smtp.mensajes == []
