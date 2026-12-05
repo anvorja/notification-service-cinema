@@ -85,6 +85,21 @@ docker compose -f docker-compose.yml -f docker-compose.dev.yml up --build notifi
 
 `GET /health` reporta `degraded` si la tarea del consumer no está corriendo.
 
+## Pruebas
+
+`tests/` prueba lo que dice cada correo (compra, reembolso, contraseña), que los datos del cliente no inyecten HTML, cómo se clasifica cada error del servidor de correo, y la entrega: un correo por compra aunque Kafka repita el mensaje, reintentos con el correo caído, cola de errores, otra copia enviándolo y Redis caído. El servidor de correo y Kafka se simulan: nunca sale un correo de verdad.
+
+Corren contra un Redis desechable, que se vacía en cada prueba:
+
+```bash
+docker run -d --rm --name pruebas-redis -p 127.0.0.1:56379:6379 redis:7-alpine
+pip install -r requirements-dev.txt
+TEST_REDIS_URL=redis://localhost:56379/15 pytest -q
+```
+
+Ignoran `REDIS_URL`, las credenciales de correo y el `.env`, y usan `TEST_REDIS_URL`: nunca tocan el Redis de
+desarrollo. En CI corren en el job «Calidad y build», con Redis como contenedor del job.
+
 ## Flujo de trabajo: Gitflow
 
 | Rama        | Sale de   | Entra a (vía PR)         | Método en GitHub | Para |
