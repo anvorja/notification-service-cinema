@@ -1,0 +1,477 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-05T09:45:33+00:00",
+  "title": "Design System: CinemaPlus · Correos transaccionales",
+  "extensions": {
+    "colorMeta": {
+      "seal-violet": {
+        "role": "primary",
+        "displayName": "Violeta de sello",
+        "canonical": "oklch(42.5% 0.172 281)",
+        "tonalRamp": [
+          "#080428",
+          "#1e1952",
+          "#363280",
+          "#514db1",
+          "#7171dc",
+          "#969af4",
+          "#bec4ff",
+          "#e5eaff"
+        ]
+      },
+      "archive-ground": {
+        "role": "neutral",
+        "displayName": "Suelo de archivo",
+        "canonical": "oklch(94.8% 0.005 258)",
+        "tonalRamp": [
+          "#0b0b0c",
+          "#232425",
+          "#3f4041",
+          "#5c5e60",
+          "#7f8083",
+          "#a3a5a7",
+          "#c9cacc",
+          "#eeeef0"
+        ]
+      },
+      "card-white": {
+        "role": "neutral",
+        "displayName": "Blanco de ficha",
+        "canonical": "oklch(100.0% 0.000 90)",
+        "tonalRamp": [
+          "#0b0b0b",
+          "#242424",
+          "#404040",
+          "#5d5d5d",
+          "#808080",
+          "#a4a4a4",
+          "#cacaca",
+          "#eeeeee"
+        ]
+      },
+      "ink": {
+        "role": "neutral",
+        "displayName": "Tinta",
+        "canonical": "oklch(20.4% 0.007 258)",
+        "tonalRamp": [
+          "#0a0b0c",
+          "#232426",
+          "#3e4042",
+          "#5b5e61",
+          "#7e8084",
+          "#a3a5a8",
+          "#c9cbcd",
+          "#edeef0"
+        ]
+      },
+      "body-graphite": {
+        "role": "neutral",
+        "displayName": "Grafito de cuerpo",
+        "canonical": "oklch(37.3% 0.014 257)",
+        "tonalRamp": [
+          "#0a0b0e",
+          "#222428",
+          "#3c4045",
+          "#595e65",
+          "#7b8188",
+          "#a0a5ab",
+          "#c7cbd0",
+          "#eceff2"
+        ]
+      },
+      "label-gray": {
+        "role": "neutral",
+        "displayName": "Gris de rótulo",
+        "canonical": "oklch(49.0% 0.015 256)",
+        "tonalRamp": [
+          "#090b0e",
+          "#212428",
+          "#3c4046",
+          "#595e65",
+          "#7b8189",
+          "#a0a5ac",
+          "#c7cbd0",
+          "#eceff3"
+        ]
+      },
+      "card-rule": {
+        "role": "neutral",
+        "displayName": "Filete de tarjeta",
+        "canonical": "oklch(88.7% 0.009 258)",
+        "tonalRamp": [
+          "#0a0b0d",
+          "#222427",
+          "#3d4043",
+          "#5b5e62",
+          "#7d8085",
+          "#a2a5a9",
+          "#c8cbce",
+          "#edeef1"
+        ]
+      },
+      "hairline": {
+        "role": "neutral",
+        "displayName": "Filete fino",
+        "canonical": "oklch(95.4% 0.005 258)",
+        "tonalRamp": [
+          "#0b0b0c",
+          "#232425",
+          "#3f4041",
+          "#5c5e60",
+          "#7f8083",
+          "#a3a5a7",
+          "#c9cacc",
+          "#eeeef0"
+        ]
+      },
+      "note-paper": {
+        "role": "neutral",
+        "displayName": "Papel de nota",
+        "canonical": "oklch(97.6% 0.003 265)",
+        "tonalRamp": [
+          "#0b0b0c",
+          "#242425",
+          "#3f4041",
+          "#5d5e5f",
+          "#7f8082",
+          "#a4a4a6",
+          "#cacacb",
+          "#eeeeef"
+        ]
+      },
+      "seal-tint": {
+        "role": "neutral",
+        "displayName": "Tinte de sello",
+        "canonical": "oklch(96.7% 0.011 292)",
+        "tonalRamp": [
+          "#0b0b0d",
+          "#242327",
+          "#403f44",
+          "#5d5d63",
+          "#807f86",
+          "#a4a4a9",
+          "#cacace",
+          "#eeeef1"
+        ]
+      },
+      "dark-ground": {
+        "role": "neutral",
+        "displayName": "Suelo oscuro",
+        "canonical": "oklch(18.6% 0.007 258)",
+        "tonalRamp": [
+          "#0a0b0c",
+          "#232426",
+          "#3e4042",
+          "#5b5e61",
+          "#7e8084",
+          "#a3a5a8",
+          "#c9cbcd",
+          "#edeef0"
+        ]
+      },
+      "dark-card": {
+        "role": "neutral",
+        "displayName": "Ficha oscura",
+        "canonical": "oklch(22.9% 0.009 256)",
+        "tonalRamp": [
+          "#0a0b0d",
+          "#222427",
+          "#3d4043",
+          "#5b5e62",
+          "#7d8085",
+          "#a2a5a9",
+          "#c8cbce",
+          "#edeff1"
+        ]
+      },
+      "dark-rule": {
+        "role": "neutral",
+        "displayName": "Filete oscuro",
+        "canonical": "oklch(30.8% 0.012 258)",
+        "tonalRamp": [
+          "#0a0b0d",
+          "#222427",
+          "#3d4045",
+          "#5a5e64",
+          "#7c8087",
+          "#a1a5aa",
+          "#c8cbcf",
+          "#eceff2"
+        ]
+      },
+      "dark-note": {
+        "role": "neutral",
+        "displayName": "Nota oscura",
+        "canonical": "oklch(26.4% 0.010 261)",
+        "tonalRamp": [
+          "#0a0b0d",
+          "#222427",
+          "#3d4044",
+          "#5b5e63",
+          "#7d8086",
+          "#a2a5aa",
+          "#c8cbce",
+          "#edeef1"
+        ]
+      },
+      "dark-tint": {
+        "role": "neutral",
+        "displayName": "Tinte de sello oscuro",
+        "canonical": "oklch(26.2% 0.046 285)",
+        "tonalRamp": [
+          "#0a0a13",
+          "#222231",
+          "#3d3d51",
+          "#5b5b75",
+          "#7d7d99",
+          "#a2a2ba",
+          "#c8c9dc",
+          "#ededfb"
+        ]
+      },
+      "dark-ink": {
+        "role": "neutral",
+        "displayName": "Tinta clara",
+        "canonical": "oklch(95.4% 0.005 258)",
+        "tonalRamp": [
+          "#0b0b0c",
+          "#232425",
+          "#3f4041",
+          "#5c5e60",
+          "#7f8083",
+          "#a3a5a7",
+          "#c9cacc",
+          "#eeeef0"
+        ]
+      },
+      "dark-label": {
+        "role": "neutral",
+        "displayName": "Rótulo oscuro",
+        "canonical": "oklch(72.6% 0.015 258)",
+        "tonalRamp": [
+          "#0a0b0e",
+          "#222428",
+          "#3c4046",
+          "#595e65",
+          "#7b8189",
+          "#a0a5ac",
+          "#c7cbd0",
+          "#eceff3"
+        ]
+      },
+      "dark-seal": {
+        "role": "primary",
+        "displayName": "Sello claro",
+        "canonical": "oklch(78.4% 0.116 287)",
+        "tonalRamp": [
+          "#0b071e",
+          "#231d42",
+          "#3e376a",
+          "#5b5395",
+          "#7d75bd",
+          "#a19cd9",
+          "#c7c5f5",
+          "#eceaff"
+        ]
+      },
+      "dark-seal-rule": {
+        "role": "primary",
+        "displayName": "Filete de sello oscuro",
+        "canonical": "oklch(66.9% 0.182 284)",
+        "tonalRamp": [
+          "#0a0329",
+          "#211754",
+          "#3a2f83",
+          "#5649b5",
+          "#776de0",
+          "#9b97f7",
+          "#c2c2ff",
+          "#e7e9ff"
+        ]
+      }
+    },
+    "typographyMeta": {
+      "display": {
+        "displayName": "Display",
+        "purpose": "Título de la película en la cabecera de la ficha (24px en móvil)."
+      },
+      "amount": {
+        "displayName": "Monto",
+        "purpose": "Monto reembolsado, el dato que manda en ese correo (32px en móvil)."
+      },
+      "seat": {
+        "displayName": "Silla",
+        "purpose": "La silla junto a cada QR."
+      },
+      "headline": {
+        "displayName": "Titular",
+        "purpose": "Titular del correo, fuera de la tarjeta (22px en móvil)."
+      },
+      "title": {
+        "displayName": "Título de sección",
+        "purpose": "Título de sección de la ficha y de la nota, en mayúsculas."
+      },
+      "value": {
+        "displayName": "Valor",
+        "purpose": "Valor de cada campo; 17px/700 para fecha, horario y total."
+      },
+      "body": {
+        "displayName": "Cuerpo",
+        "purpose": "Saludo y explicaciones; 14px/1.7 en listas y cierres."
+      },
+      "label": {
+        "displayName": "Rótulo",
+        "purpose": "Rótulo literal encima de cada valor, en mayúsculas."
+      },
+      "wordmark": {
+        "displayName": "Wordmark",
+        "purpose": "CINEMAPLUS en el masthead."
+      },
+      "mono": {
+        "displayName": "Mono",
+        "purpose": "Códigos de boleta e IDs; 12px para orden del masthead y enlace de respaldo."
+      }
+    },
+    "shadows": [],
+    "motion": [],
+    "breakpoints": [
+      {
+        "name": "mobile",
+        "value": "620px"
+      }
+    ],
+    "darkMode": {
+      "mechanism": "@media (prefers-color-scheme: dark) con clases que sobrescriben estilos en línea con !important",
+      "classes": {
+        "ground": "dark-ground",
+        "card": "dark-card + borde dark-rule",
+        "rule": "borde dark-rule",
+        "tint": "dark-tint",
+        "ink": "dark-ink",
+        "mute": "dark-label",
+        "seal": "dark-seal (texto y borde)",
+        "sealrule": "borde dark-seal-rule",
+        "btn": "fondo dark-ink, texto ink",
+        "note": "dark-note + borde dark-rule"
+      },
+      "exempt": "La celda del QR no lleva clase: siempre blanca."
+    },
+    "emailMedium": {
+      "fontLoading": "Archivo vía Google Fonts solo en clientes con fuentes web (Apple Mail/iOS); Gmail y Outlook muestran Helvetica/Arial.",
+      "qr": "PNG generado con segno (error m, escala 8, margen 2), adjunto y referenciado con cid:qr{i}@cinemaplus.",
+      "invariants": "Nombres de variables Jinja y cids sin cambios."
+    }
+  },
+  "components": [
+    {
+      "name": "Botón principal",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "Único botón por correo, sólido y a todo el ancho.",
+      "html": "<table class=\"ds-btn\" role=\"presentation\" width=\"100%\"><tr><td><a href=\"#\">Ver mis reservas</a></td></tr></table>",
+      "css": ".ds-btn{border-collapse:collapse;width:100%;max-width:520px} .ds-btn td{background:#15171a;border-radius:6px;text-align:center} .ds-btn a{display:block;padding:15px 20px;font-family:Archivo,'Helvetica Neue',Helvetica,Arial,sans-serif;font-size:15px;font-weight:600;color:#ffffff;text-decoration:none;transition:background .15s} .ds-btn td:hover{background:#2a2d31} .ds-btn a:focus-visible{outline:2px solid #4338a8;outline-offset:3px;border-radius:6px}"
+    },
+    {
+      "name": "Sello de estado",
+      "kind": "chip",
+      "refersTo": "seal",
+      "description": "Rótulo de estado estampado: cabecera de la ficha y bajo cada código.",
+      "html": "<span class=\"ds-seal\">CONFIRMADO</span>",
+      "css": ".ds-seal{display:inline-block;border:1.5px solid #4338a8;border-radius:4px;padding:4px 8px;font-family:Archivo,'Helvetica Neue',Helvetica,Arial,sans-serif;font-size:11px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:#4338a8;white-space:nowrap}"
+    },
+    {
+      "name": "Campo de ficha",
+      "kind": "custom",
+      "refersTo": "card-ficha",
+      "description": "Rótulo literal en versalitas sobre el valor con cifras tabulares, en filas de dos o tres celdas.",
+      "html": "<table class=\"ds-row\"><tr><td><p class=\"ds-l\">Fecha</p><p class=\"ds-v ds-strong\">06/12/2026</p></td><td><p class=\"ds-l\">Horario</p><p class=\"ds-v ds-strong\">18:10</p></td></tr><tr><td colspan=\"2\"><p class=\"ds-l\">Código</p><p class=\"ds-v ds-mono\">CINE-01FMBB3</p></td></tr></table>",
+      "css": ".ds-row{border-collapse:collapse;width:100%;max-width:520px;background:#fff;font-family:Archivo,'Helvetica Neue',Helvetica,Arial,sans-serif} .ds-row td{padding:6px 12px 6px 0;border-top:1px solid #eef0f3;vertical-align:top} .ds-row td+td{padding-left:12px} .ds-row tr:first-child td:first-child{border-right:1px solid #eef0f3} .ds-l{margin:0;font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:#5b6169} .ds-v{margin:3px 0 0;font-size:15px;line-height:1.35;font-weight:600;color:#15171a;font-variant-numeric:tabular-nums} .ds-strong{font-size:17px;font-weight:700} .ds-mono{font-family:'SFMono-Regular',Menlo,Consolas,monospace;font-size:14px;letter-spacing:.02em;word-break:break-all}"
+    },
+    {
+      "name": "Cabecera de ficha",
+      "kind": "card",
+      "refersTo": "card-ficha",
+      "description": "Tarjeta blanca con el dato que manda, el sello arriba a la derecha y el filete violeta de 2px.",
+      "html": "<div class=\"ds-card\"><div class=\"ds-head\"><span class=\"ds-film\">Dune: Parte Dos</span><span class=\"ds-seal2\">CONFIRMADO</span></div><p class=\"ds-sec\">Información de la sala</p></div>",
+      "css": ".ds-card{max-width:520px;background:#fff;border:1px solid #d6dae0;border-radius:6px;font-family:Archivo,'Helvetica Neue',Helvetica,Arial,sans-serif} .ds-head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;padding:24px 24px 18px;border-bottom:2px solid #4338a8} .ds-film{font-size:28px;line-height:1.12;font-weight:700;letter-spacing:-.015em;color:#15171a} .ds-seal2{border:1.5px solid #4338a8;border-radius:4px;padding:4px 8px;font-size:11px;font-weight:700;letter-spacing:.14em;color:#4338a8;white-space:nowrap} .ds-sec{margin:0;padding:18px 24px 14px;font-size:12px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:#15171a}"
+    },
+    {
+      "name": "Fila de boleta",
+      "kind": "custom",
+      "refersTo": "qr-cell",
+      "description": "QR sobre celda blanca, silla grande, código mono y sello.",
+      "html": "<div class=\"ds-tk\"><div class=\"ds-qr\"><svg width=\"140\" height=\"140\" viewBox=\"0 0 7 7\"><rect width=\"7\" height=\"7\" fill=\"#fff\"/><path d=\"M0 0h3v3H0zM4 0h3v3H4zM0 4h3v3H0zM4 4h1v1H4zM6 5h1v2H6zM4 6h1v1H4z\" fill=\"#000\"/></svg></div><div><p class=\"ds-l\">Asiento</p><p class=\"ds-seat\">K5</p><p class=\"ds-l\">Código</p><p class=\"ds-code\">CINE-01FMBB3</p></div></div>",
+      "css": ".ds-tk{display:flex;gap:16px;align-items:center;max-width:520px;padding:14px 0;border-top:1px solid #eef0f3;font-family:Archivo,'Helvetica Neue',Helvetica,Arial,sans-serif} .ds-qr{background:#fff;border:1px solid #d6dae0;border-radius:4px;padding:5px;line-height:0} .ds-l{margin:0;font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:#5b6169} .ds-seat{margin:2px 0 12px;font-size:30px;line-height:1;font-weight:700;color:#15171a} .ds-code{margin:3px 0 0;font-family:'SFMono-Regular',Menlo,Consolas,monospace;font-size:14px;font-weight:600;letter-spacing:.02em;color:#15171a}"
+    },
+    {
+      "name": "Nota",
+      "kind": "card",
+      "refersTo": "card-note",
+      "description": "Tarjeta secundaria de instrucciones o plazos.",
+      "html": "<div class=\"ds-note\"><p class=\"ds-nt\">Instrucciones importantes:</p><p class=\"ds-nb\">Llega al menos <strong>30 minutos antes</strong> del inicio de la función.</p></div>",
+      "css": ".ds-note{max-width:520px;background:#f6f7f9;border:1px solid #d6dae0;border-radius:6px;padding:20px 24px;font-family:Archivo,'Helvetica Neue',Helvetica,Arial,sans-serif} .ds-nt{margin:0 0 10px;font-size:12px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:#15171a} .ds-nb{margin:0;font-size:14px;line-height:1.7;color:#3c4148} .ds-nb strong{color:#15171a}"
+    },
+    {
+      "name": "Masthead",
+      "kind": "nav",
+      "refersTo": "",
+      "description": "Wordmark en versalitas espaciadas y número de orden en mono.",
+      "html": "<div class=\"ds-mast\"><span class=\"ds-wm\">CINEMAPLUS</span><span class=\"ds-ord\">ORDEN Nº 41</span></div>",
+      "css": ".ds-mast{display:flex;justify-content:space-between;max-width:520px;padding:0 6px 16px;font-family:Archivo,'Helvetica Neue',Helvetica,Arial,sans-serif} .ds-wm{font-size:13px;font-weight:700;letter-spacing:.24em;color:#15171a} .ds-ord{font-family:'SFMono-Regular',Menlo,Consolas,monospace;font-size:12px;color:#5b6169;font-variant-numeric:tabular-nums}"
+    }
+  ],
+  "narrative": {
+    "northStar": "Ficha de cinemateca",
+    "overview": "Cada correo es una ficha catalogada de archivo fílmico: una tarjeta blanca sobre un suelo gris de archivo, campos nombrados literalmente con su rótulo encima del dato, filetes de 1px que separan celdas como en un fichero, el código de la boleta como signatura en monoespaciada y el estado como un sello violeta estampado. Nada decora: la estructura es la identidad. La boleta de compra, el reembolso y el cambio de contraseña comparten el mismo marco (masthead, ficha, nota, cierre, pie) y solo cambia qué dato manda: la película y el QR, el monto devuelto o el botón.\n\nEl medio es HTML de correo: tablas `role=\"presentation\"`, estilos en línea, sin JavaScript, ancho máximo de 600px. Archivo se carga como fuente web solo donde el cliente lo admite (Apple Mail, iOS); Gmail y Outlook caen a Helvetica/Arial, y el sistema tiene que verse correcto con ese respaldo, porque es lo que ve la mayoría. El modo oscuro se resuelve con clases bajo `prefers-color-scheme: dark` (`ink`, `mute`, `card`, `rule`, `seal`, `sealrule`, `btn`, `note`, `tint`) que sobrescriben los valores en línea con `!important`.\n\nLa identidad de los correos es propia y deliberadamente independiente de los diseños de temporada de cinema_ui (Tablero y Glass): convive con ambos sin tomar nada de ninguno. Se rechaza el recibo con degradado, los emojis y las tarjetas apiladas de colores.",
+    "keyCharacteristics": [
+      "Un solo acento, el violeta de sello, usado como tinta de estado y como filete bajo el encabezado de la ficha.",
+      "Rótulo encima del dato: versalitas espaciadas de 11px sobre valores de 15px con cifras tabulares.",
+      "Rejilla de dos o tres columnas que se mantiene también en el celular, porque los datos son cortos.",
+      "Plano: sin sombras ni degradados; la profundidad es suelo gris, tarjeta blanca y filete.",
+      "El QR vive siempre en una celda blanca, también en modo oscuro."
+    ],
+    "rules": [
+      {
+        "name": "The One Seal Rule",
+        "body": "El violeta es la única tinta de color y significa estado o vínculo. Nunca rellena fondos grandes, nunca va en titulares, nunca aparece un segundo acento.",
+        "section": "colors"
+      },
+      {
+        "name": "The White QR Rule",
+        "body": "La celda del QR lleva `bgcolor` y fondo blanco en línea y no tiene clase de modo oscuro: el escáner de la puerta necesita módulos negros sobre blanco aunque el resto del correo esté en oscuro.",
+        "section": "colors"
+      },
+      {
+        "name": "The Literal Label Rule",
+        "body": "Cada dato lleva encima su nombre literal (Teatro, Horario, Código, Monto reembolsado). Un rótulo nombra el campo que tiene debajo; nunca es una frase decorativa suelta sobre un titular.",
+        "section": "typography"
+      },
+      {
+        "name": "The Tabular Rule",
+        "body": "Toda cifra (montos, horas, fechas, sillas, órdenes) usa cifras tabulares; todo identificador copiable va en mono y puede partirse en cualquier carácter.",
+        "section": "typography"
+      },
+      {
+        "name": "The Paper Stack Rule",
+        "body": "La jerarquía de superficies es suelo, ficha, nota; nada flota sobre la ficha. Si algo necesita destacarse se resuelve con tamaño o con el sello, nunca con sombra.",
+        "section": "elevation"
+      }
+    ],
+    "dos": [
+      "**Do** escribir todo en tablas `role=\"presentation\"` con estilos en línea, y dar a cada color en línea su clase de modo oscuro (`ink`, `mute`, `card`, `rule`, `seal`, `sealrule`, `btn`, `note`, `tint`).",
+      "**Do** mantener la celda del QR en blanco (`bgcolor` y `background` #ffffff) sin clase de modo oscuro, y el QR como adjunto `cid:` generado por segno.",
+      "**Do** conservar intactos los nombres de las variables Jinja y los `cid` (`qr{i}@cinemaplus`); las pruebas y el envío dependen de ellos.",
+      "**Do** poner el rótulo literal encima de cada dato y usar cifras tabulares en toda cifra.",
+      "**Do** comprobar cada correo con el respaldo Helvetica/Arial, que es lo que muestra Gmail.",
+      "**Do** limitar el violeta al sello, al filete de la cabecera y a los enlaces."
+    ],
+    "donts": [
+      "**Don't** usar sombras, degradados ni emojis; tampoco tarjetas apiladas de colores.",
+      "**Don't** introducir un segundo color de acento ni pintar fondos grandes de violeta.",
+      "**Don't** tomar colores, fuentes ni piezas de Tablero o Glass de cinema_ui; la identidad del correo es propia.",
+      "**Don't** usar imágenes `data:` (Gmail no las muestra), JavaScript ni texto dentro de imágenes.",
+      "**Don't** colapsar la rejilla de campos a una columna en el celular.",
+      "**Don't** poner frases decorativas en versalitas sobre los titulares; las versalitas solo rotulan campos y secciones."
+    ]
+  }
+}
