@@ -124,6 +124,8 @@ Opcionales de `comprar.sh`: `FUNCION=<id>` y `SILLAS=H7,H8`. Solo sirven en loca
 dentro de su contenedor, sin la contraseña de la cuenta. El correo de destino va en la variable, nunca en el script, y
 la URL de Wompi que se muestra no lo lleva.
 
+Guía completa, con opciones y qué revisar si algo falla: [scripts/README.md](scripts/README.md).
+
 ## Flujo de trabajo: Gitflow
 
 | Rama        | Sale de   | Entra a (vía PR)         | Método en GitHub | Para |
