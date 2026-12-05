@@ -65,35 +65,41 @@ El enlace del correo funciona: si lo usas, cambia la contraseña de esa cuenta e
 
 ## Variables
 
-| Variable | Script | Para qué |
-|---|---|---|
-| `DESTINO` | todos | Correo de la cuenta local que recibe el correo. Obligatoria. |
-| `FUNCION` | `comprar.sh` | Id de la función. Por defecto, la primera disponible. |
-| `SILLAS` | `comprar.sh` | Sillas separadas por coma. Por defecto, dos libres de las filas A a J. |
-| `ORDEN` | `reembolso.sh` | Compra a reembolsar. Por defecto, la confirmada más reciente. |
-| `ESPERA` | `contrasena.sh` | `1` respeta la espera de 15 minutos entre correos. |
-| `API` | todos | Dirección de la API. Por defecto `http://lvh.me:8090/api/v1`. |
+| Variable  | Script          | Para qué                                                               |
+| --------- | --------------- | ---------------------------------------------------------------------- |
+| `DESTINO` | todos           | Correo de la cuenta local que recibe el correo. Obligatoria.           |
+| `FUNCION` | `comprar.sh`    | Id de la función. Por defecto, la primera disponible.                  |
+| `SILLAS`  | `comprar.sh`    | Sillas separadas por coma. Por defecto, dos libres de las filas A a J. |
+| `ORDEN`   | `reembolso.sh`  | Compra a reembolsar. Por defecto, la confirmada más reciente.          |
+| `ESPERA`  | `contrasena.sh` | `1` respeta la espera de 15 minutos entre correos.                     |
+| `API`     | todos           | Dirección de la API. Por defecto `http://lvh.me:8090/api/v1`.          |
 
 ## Si algo falla
 
-| Mensaje | Qué revisar |
-|---|---|
-| `booking rechazó la compra` | Que la cuenta exista y esté activa; el detalle viene en el mensaje. |
-| `No quedaron sillas libres` | Otra función: `FUNCION=<id>`. |
-| `No apareció el cobro en 2 minutos` | payment y Kafka: `docker logs cinema-payment`. |
-| `sigue pendiente` | Si ya pagaste, el reconciliador de payment la confirma en menos de un minuto. |
-| `El servidor de correo rechazó el envío` | `EMAIL_USER` y `EMAIL_APP_PASSWORD` de notification. |
-| `No se vio el envío` | `docker logs cinema-notification`; en contraseña, que la cuenta exista. |
+| Mensaje                                  | Qué revisar                                                                   |
+| ---------------------------------------- | ----------------------------------------------------------------------------- |
+| `booking rechazó la compra`              | Que la cuenta exista y esté activa; el detalle viene en el mensaje.           |
+| `No quedaron sillas libres`              | Otra función: `FUNCION=<id>`.                                                 |
+| `No apareció el cobro en 2 minutos`      | payment y Kafka: `docker logs cinema-payment`.                                |
+| `sigue pendiente`                        | Si ya pagaste, el reconciliador de payment la confirma en menos de un minuto. |
+| `El servidor de correo rechazó el envío` | `EMAIL_USER` y `EMAIL_APP_PASSWORD` de notification.                          |
+| `No se vio el envío`                     | `docker logs cinema-notification`; en contraseña, que la cuenta exista.       |
 
 Si no llega, revisa también la carpeta de spam.
 
 ## Archivos
 
-| Archivo | Qué es |
-|---|---|
-| `comprar.sh`, `reembolso.sh`, `contrasena.sh` | Los tres comandos. |
-| `_comun.sh` | Lo que comparten: la sesión de la cuenta y la espera del envío. |
-| `_elegir_funcion.py` | Elige la función y las sillas para `comprar.sh`. |
+| Archivo                                       | Qué es                                                          |
+| --------------------------------------------- | --------------------------------------------------------------- |
+| `comprar.sh`, `reembolso.sh`, `contrasena.sh` | Los tres comandos.                                              |
+| `_comun.sh`                                   | Lo que comparten: la sesión de la cuenta y la espera del envío. |
+| `_elegir_funcion.py`                          | Elige la función y las sillas para `comprar.sh`.                |
 
 **Solo para el entorno local:** la sesión la emite auth-service dentro de su contenedor, sin la contraseña de la cuenta.
 No funcionan contra producción.
+
+
+
+  DESTINO=andres.vorja.vorja@gmail.com bash scripts/comprar.sh
+  DESTINO=andres.vorja.vorja@gmail.com bash scripts/reembolso.sh
+  DESTINO=andres.vorja.vorja@gmail.com bash scripts/contrasena.sh
