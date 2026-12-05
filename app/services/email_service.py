@@ -31,7 +31,8 @@ _template_env = Environment(
 
 
 def _format_currency(amount: float) -> str:
-    return f"${amount:,.0f} COP"
+    """Como se escribe en Colombia: punto para los miles ($45.700 COP)."""
+    return f"${amount:,.0f} COP".replace(",", ".")
 
 
 def _format_datetime(iso_str: str) -> tuple[str, str]:
@@ -74,7 +75,7 @@ def _is_final(error: aiosmtplib.SMTPRecipientsRefused | aiosmtplib.SMTPDataError
 def _qr_png(data: str) -> bytes:
     """El QR de una boleta, hecho aquí: el código con el que se entra a la sala no sale a ningún servicio externo."""
     buffer = io.BytesIO()
-    segno.make(data, error="m", micro=False).save(buffer, kind="png", scale=4, border=2)
+    segno.make(data, error="m", micro=False).save(buffer, kind="png", scale=8, border=2)
     return buffer.getvalue()
 
 
@@ -84,7 +85,7 @@ def _build_message(subject: str, html_content: str, to_email: str, images: dict[
     y un enlace a otro servidor le entregaría el contenido a un tercero.
     """
     msg = MIMEMultipart("related")
-    msg["From"] = f'"Cinema Tickets" <{settings.EMAIL_USER}>'
+    msg["From"] = f'"CinemaPlus" <{settings.EMAIL_USER}>'
     msg["To"] = to_email
     msg["Subject"] = subject
     # Siempre el mismo para el mismo correo: si saliera dos veces, el buzón puede reconocerlo.
@@ -132,7 +133,6 @@ async def send_refund_confirmation(event: dict) -> None:
     """
     cancel_date, _ = _format_datetime(event.get("cancelled_at", ""))
     if cancel_date == "N/A":
-        from datetime import datetime
         cancel_date = datetime.now().strftime("%d/%m/%Y")
 
     template_data = {
@@ -145,12 +145,13 @@ async def send_refund_confirmation(event: dict) -> None:
         "refund_id":      event.get("refund_id", "N/A"),
         "cancel_date":    cancel_date,
         "support_email":  settings.SUPPORT_EMAIL,
+        "year":           datetime.now(_BOGOTA_TZ).year,
     }
 
     template = _template_env.get_template("refund_confirmation.html")
     html = template.render(**template_data)
 
-    subject = f"Reembolso Procesado #{event.get('order_id')} - Cinema Tickets"
+    subject = f"Reembolso Procesado #{event.get('order_id')} - CinemaPlus"
     await _send_raw_email(subject, html, event["user_email"])
 
 
@@ -167,12 +168,13 @@ async def send_password_reset_email(event: dict) -> None:
         "customer_name": event.get("customer_name", "Cliente"),
         "reset_link":    reset_link,
         "support_email": settings.SUPPORT_EMAIL,
+        "year": datetime.now(_BOGOTA_TZ).year,
     }
 
     template = _template_env.get_template("password_reset.html")
     html = template.render(**template_data)
 
-    subject = "Restablece tu contraseña - Cinema Tickets"
+    subject = "Restablece tu contraseña - CinemaPlus"
     await _send_raw_email(subject, html, event["user_email"])
 
 
@@ -223,10 +225,12 @@ async def send_purchase_confirmation(event: dict) -> None:
         "payment_last_four": event.get("payment_last_four", "****"),
         "transaction_id": event.get("transaction_id", "N/A"),
         "support_email": settings.SUPPORT_EMAIL,
+        "year": datetime.now(_BOGOTA_TZ).year,
+        "purchases_url": f"{settings.FRONTEND_URL}/profile/purchases",
     }
 
     template = _template_env.get_template("purchase_confirmation.html")
     html = template.render(**template_data)
 
-    subject = f"Confirmación de Compra #{event.get('order_id')} - Cinema Tickets"
+    subject = f"Confirmación de Compra #{event.get('order_id')} - CinemaPlus"
     await _send_raw_email(subject, html, event["user_email"], images)

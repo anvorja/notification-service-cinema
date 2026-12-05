@@ -1,0 +1,43 @@
+{# Piezas de la ficha: título de sección, campo rotulado y sello. Solo marcado de correo: tablas y estilos en línea. #}
+
+{% macro section(title, first=False) -%}
+<tr>
+  <td class="pad rule" style="padding:{{ '18px' if first else '14px' }} 24px 6px;{{ '' if first else 'border-top:1px solid #d6dae0;' }}">
+    <h2 class="ink" style="margin:0;font-size:12px;font-weight:700;letter-spacing:0.14em;text-transform:uppercase;color:#15171a;">{{ title }}</h2>
+  </td>
+</tr>
+{%- endmacro %}
+
+{% macro field(label, value, mono=False, strong=False) -%}
+<p class="mute" style="margin:0;font-size:11px;letter-spacing:0.1em;text-transform:uppercase;color:#5b6169;">{{ label }}</p>
+<p class="ink num" style="margin:3px 0 0;font-size:{{ '17px' if strong else '15px' }};line-height:1.35;font-weight:{{ '700' if strong else '600' }};color:#15171a;{% if mono %}font-family:'SFMono-Regular',Menlo,Consolas,monospace;font-size:14px;letter-spacing:0.02em;word-break:break-all;{% endif %}">{{ value }}</p>
+{%- endmacro %}
+
+{# Una fila de la rejilla: dos o tres campos lado a lado, también en el celular (los datos son cortos). #}
+{% macro row(cells) -%}
+<tr>
+  <td class="pad" style="padding:0 24px;">
+    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">
+      <tr>
+        {% for cell in cells %}
+        <td class="rule" valign="top" width="{{ (100 / cells|length)|int }}%" style="padding:6px 12px 6px {{ '0' if loop.first else '12px' }};border-top:1px solid #eef0f3;{% if not loop.last %}border-right:1px solid #eef0f3;{% endif %}">{{ field(*cell) }}</td>
+        {% endfor %}
+      </tr>
+    </table>
+  </td>
+</tr>
+{%- endmacro %}
+
+{% macro seal(text) -%}
+<span class="seal" style="display:inline-block;border:1.5px solid #4338a8;border-radius:4px;padding:4px 8px;font-size:11px;font-weight:700;letter-spacing:0.14em;text-transform:uppercase;color:#4338a8;white-space:nowrap;">{{ text }}</span>
+{%- endmacro %}
+
+{% macro button(href, label) -%}
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">
+  <tr>
+    <td class="btn" align="center" bgcolor="#15171a" style="border-radius:6px;background:#15171a;mso-padding-alt:15px 20px;">
+      <a href="{{ href }}" style="display:block;padding:15px 20px;font-size:15px;font-weight:600;color:#ffffff;text-decoration:none;font-family:Archivo,'Helvetica Neue',Helvetica,Arial,sans-serif;">{{ label }}</a>
+    </td>
+  </tr>
+</table>
+{%- endmacro %}

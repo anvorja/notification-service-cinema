@@ -1,357 +1,119 @@
-<!DOCTYPE html>
-<html lang="es">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Confirmación de Compra - Cinema Tickets</title>
-    <style>
-        body {
-            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-            line-height: 1.6;
-            color: #333;
-            margin: 0;
-            padding: 0;
-            background-color: #f5f5f5;
-        }
-        .container {
-            max-width: 600px;
-            margin: 0 auto;
-            background-color: #ffffff;
-            box-shadow: 0 0 20px rgba(0,0,0,0.1);
-        }
-        .header {
-            background: linear-gradient(135deg, #6a11cb 0%, #2575fc 100%);
-            padding: 30px 20px;
-            text-align: center;
-            color: white;
-        }
-        .header h1 {
-            margin: 0;
-            font-size: 28px;
-            font-weight: bold;
-        }
-        .logo {
-            font-size: 24px;
-            font-weight: bold;
-            letter-spacing: 2px;
-            margin-bottom: 10px;
-        }
-        .content {
-            padding: 30px;
-        }
-        .greeting {
-            font-size: 18px;
-            color: #2575fc;
-            margin-bottom: 20px;
-        }
-        .details {
-            background-color: #f8f9ff;
-            border-radius: 8px;
-            padding: 25px;
-            margin: 25px 0;
-            border-left: 4px solid #2575fc;
-        }
-        .details h2 {
-            color: #2575fc;
-            margin-top: 0;
-            font-size: 20px;
-        }
-        .detail-item {
-            margin-bottom: 12px;
-            display: flex;
-            align-items: center;
-        }
-        .detail-label {
-            font-weight: bold;
-            width: 140px;
-            color: #555;
-        }
-        .detail-value {
-            color: #333;
-        }
-        .movie-info {
-            background: linear-gradient(45deg, #f0f0f0, #ffffff);
-            border-radius: 8px;
-            padding: 20px;
-            margin: 20px 0;
-            border: 1px solid #e0e0e0;
-        }
-        .showtime-info {
-            background: linear-gradient(45deg, #e8f5e8, #ffffff);
-            border-radius: 8px;
-            padding: 20px;
-            margin: 20px 0;
-            border: 1px solid #c8e6c9;
-            border-left: 4px solid #4caf50;
-        }
-        .showtime-info h3 {
-            color: #2e7d32;
-            margin-top: 0;
-            margin-bottom: 15px;
-            font-size: 18px;
-        }
-        .tickets-section {
-            background-color: #f8f9ff;
-            border-radius: 8px;
-            padding: 20px;
-            margin: 20px 0;
-            border: 2px dashed #2575fc;
-        }
-        .ticket-item {
-            background-color: white;
-            margin: 10px 0;
-            border-radius: 6px;
-            border: 1px solid #ddd;
-        }
-        .ticket-item table {
-            width: 100%;
-            border-collapse: collapse;
-        }
-        .ticket-code {
-            font-family: 'Courier New', monospace;
-            font-weight: bold;
-            color: #2575fc;
-            font-size: 16px;
-        }
-        .payment-info {
-            background-color: #f0f8ff;
-            border-radius: 8px;
-            padding: 20px;
-            margin: 20px 0;
-            border-left: 4px solid #2575fc;
-        }
-        .footer {
-            background-color: #333;
-            color: #fff;
-            padding: 25px;
-            text-align: center;
-            font-size: 14px;
-        }
-        .footer a {
-            color: #2575fc;
-            text-decoration: none;
-        }
-        .button {
-            display: inline-block;
-            background: linear-gradient(45deg, #6a11cb, #2575fc);
-            color: white;
-            padding: 12px 30px;
-            text-decoration: none;
-            border-radius: 6px;
-            margin: 20px 0;
-            font-weight: bold;
-            transition: transform 0.3s;
-        }
-        .button:hover {
-            transform: translateY(-2px);
-        }
-        .highlight {
-            background-color: #fff8dc;
-            padding: 15px;
-            border-radius: 6px;
-            border-left: 4px solid #ffa500;
-            margin: 20px 0;
-        }
-        .status-confirmed {
-            color: #28a745;
-            font-weight: bold;
-        }
-        .price-total {
-            font-size: 20px;
-            font-weight: bold;
-            color: #2575fc;
-        }
-        .theater-highlight {
-            background-color: #4caf50;
-            color: white;
-            padding: 4px 8px;
-            border-radius: 4px;
-            font-size: 14px;
-            font-weight: bold;
-        }
-        .datetime-highlight {
-            background-color: #ff9800;
-            color: white;
-            padding: 4px 8px;
-            border-radius: 4px;
-            font-size: 14px;
-            font-weight: bold;
-            margin-left: 8px;
-        }
-    </style>
-</head>
-<body>
-<div class="container">
-    <div class="header">
-        <div class="logo">🎬 CINEMA TICKETS</div>
-        <h1>¡Tu entrada está confirmada!</h1>
-    </div>
+{% extends "_layout.html" %}
+{% from "_ficha.html" import section, field, row, seal, button %}
 
-    <div class="content">
-        <div class="greeting">
-            ¡Hola {{ customer_name }}!
-        </div>
+{% block title %}Compra confirmada · CinemaPlus{% endblock %}
+{% block preheader %}{{ movie_title }} · {{ show_date }} · {{ show_time }} · {{ quantity }} entrada(s){% endblock %}
+{% block masthead_right %}ORDEN Nº {{ purchase_id }}{% endblock %}
 
-        <p>¡Gracias por tu compra! Tu reserva para la película ha sido <span class="status-confirmed">CONFIRMADA</span>. A continuación encontrarás los detalles de tu función.</p>
+{% block content %}
+  <tr>
+    <td class="pad" style="padding:4px 6px 18px;">
+      <h1 class="h1 ink" style="margin:0 0 12px;font-size:26px;line-height:1.15;font-weight:700;letter-spacing:-0.01em;color:#15171a;">¡Tu entrada está confirmada!</h1>
+      <p class="ink" style="margin:0 0 6px;font-size:16px;line-height:1.55;font-weight:600;color:#15171a;">¡Hola {{ customer_name }}!</p>
+      <p class="mute" style="margin:0;font-size:15px;line-height:1.6;color:#3c4148;">¡Gracias por tu compra! Tu reserva para la película ha sido <strong class="seal" style="color:#4338a8;">CONFIRMADA</strong>. A continuación encontrarás los detalles de tu función.</p>
+    </td>
+  </tr>
 
-        <div class="movie-info">
-            <h2>🎬 Información de la Película</h2>
-            <div class="detail-item">
-                <span class="detail-label">Película:</span>
-                <span class="detail-value"><strong>{{ movie_title }}</strong></span>
-            </div>
-            <div class="detail-item">
-                <span class="detail-label">Género:</span>
-                <span class="detail-value">{{ movie_genre }}</span>
-            </div>
-            <div class="detail-item">
-                <span class="detail-label">Duración:</span>
-                <span class="detail-value">{{ movie_duration }} minutos</span>
-            </div>
-            <div class="detail-item">
-                <span class="detail-label">Clasificación:</span>
-                <span class="detail-value">{{ movie_rating }}</span>
-            </div>
-        </div>
+  <tr>
+    <td>
+      <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" class="card" style="background:#ffffff;border:1px solid #d6dae0;border-radius:6px;">
+        {# La ficha: la película como título y la función en una rejilla. #}
+        <tr>
+          <td class="pad sealrule" style="padding:24px 24px 18px;border-bottom:2px solid #4338a8;">
+            <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">
+              <tr>
+                <td valign="top">
+                  <p class="film ink" style="margin:0;font-size:28px;line-height:1.12;font-weight:700;letter-spacing:-0.015em;color:#15171a;">{{ movie_title }}</p>
+                </td>
+                <td valign="top" align="right" style="padding-left:12px;">{{ seal(status) }}</td>
+              </tr>
+            </table>
+          </td>
+        </tr>
+        {{ section("Información de la Película", first=True) }}
+        {{ row([("Género", movie_genre), ("Duración", movie_duration ~ " minutos"), ("Clasificación", movie_rating)]) }}
+        {{ section("Información de la sala") }}
+        {{ row([("Teatro", theater_name), ("Ubicación", theater_location)]) }}
+        {{ row([("Fecha", show_date, False, True), ("Horario", show_time, False, True)]) }}
+        {{ row([("Formato", show_format)]) }}
 
-        <!-- NUEVA SECCIÓN: Información de la función -->
-        <div class="showtime-info">
-            <h3>📍 Información de la sala</h3>
-            <div class="detail-item">
-                <span class="detail-label">Teatro:</span>
-                <span class="detail-value">{{ theater_name }}</span>
-            </div>
-            <div class="detail-item">
-                <span class="detail-label">Fecha:</span>
-                <span class="detail-value">
-                        <strong>{{ show_date }}</strong>
-                    </span>
-            </div>
-            <div class="detail-item">
-                <span class="detail-label">Horario:</span>
-                <span class="detail-value">{{ show_time }}</span>
-            </div>
-            <div class="detail-item">
-                <span class="detail-label">Formato:</span>
-                <span class="detail-value">{{ show_format }}</span>
-            </div>
-            <div class="detail-item">
-                <span class="detail-label">Ubicación:</span>
-                <span class="detail-value">{{ theater_location }}</span>
-            </div>
-        </div>
+        {# Las boletas: cada silla con su QR. El QR va siempre sobre blanco para que el escáner lo lea. #}
+        {{ section("Tus Entradas") }}
+        <tr>
+          <td class="pad mute" style="padding:0 24px 6px;font-size:14px;line-height:1.5;color:#3c4148;">Presenta el código QR de cada boleta en la entrada del cine:</td>
+        </tr>
+        {% for ticket in tickets %}
+        <tr>
+          <td class="pad" style="padding:0 24px;">
+            <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">
+              <tr>
+                <td class="rule qrcell" width="160" valign="middle" style="padding:14px 16px 14px 0;border-top:1px solid #eef0f3;">
+                  <table role="presentation" cellpadding="0" cellspacing="0" border="0"><tr>
+                    <td bgcolor="#ffffff" style="background:#ffffff;border:1px solid #d6dae0;border-radius:4px;padding:5px;">
+                      <img class="qr" src="cid:{{ ticket.qr_cid }}" alt="QR {{ ticket.code }}" width="140" height="140" style="display:block;width:140px;height:140px;">
+                    </td>
+                  </tr></table>
+                </td>
+                <td class="rule" valign="middle" style="padding:14px 0;border-top:1px solid #eef0f3;">
+                  <p class="mute" style="margin:0;font-size:11px;letter-spacing:0.1em;text-transform:uppercase;color:#5b6169;">Asiento</p>
+                  <p class="ink num" style="margin:2px 0 12px;font-size:30px;line-height:1;font-weight:700;color:#15171a;">{{ ticket.seat }}</p>
+                  {{ field("Código", ticket.code, mono=True) }}
+                  <p style="margin:12px 0 0;">{{ seal("ACTIVO" if ticket.status == "ACTIVE" else ticket.status) }}</p>
+                  <p class="mute" style="margin:10px 0 0;font-size:12px;color:#5b6169;">Boleta {{ loop.index }} de {{ loop.length }}</p>
+                </td>
+              </tr>
+            </table>
+          </td>
+        </tr>
+        {% endfor %}
+        <tr><td style="height:8px;line-height:8px;font-size:0;">&nbsp;</td></tr>
 
-        <div class="details">
-            <h2>📋 Detalles de tu Compra</h2>
-            <div class="detail-item">
-                <span class="detail-label">Orden:</span>
-                <span class="detail-value">No. {{ purchase_id }}</span>
-            </div>
-            <div class="detail-item">
-                <span class="detail-label">Fecha:</span>
-                <span class="detail-value">{{ purchase_date }}</span>
-            </div>
-            <div class="detail-item">
-                <span class="detail-label">Hora:</span>
-                <span class="detail-value">{{ purchase_time }}</span>
-            </div>
-            <div class="detail-item">
-                <span class="detail-label">Cantidad:</span>
-                <span class="detail-value">{{ quantity }} entrada(s)</span>
-            </div>
-            <div class="detail-item">
-                <span class="detail-label">Total:</span>
-                <span class="detail-value price-total">{{ total_amount }}</span>
-            </div>
-            <div class="detail-item">
-                <span class="detail-label">Estado:</span>
-                <span class="detail-value status-confirmed">{{ status }}</span>
-            </div>
-        </div>
+        {{ section("Detalles de tu Compra") }}
+        {{ row([("Orden", "No. " ~ purchase_id), ("Estado", status)]) }}
+        {{ row([("Fecha", purchase_date), ("Hora", purchase_time)]) }}
+        {{ row([("Cantidad", quantity ~ " entrada(s)"), ("Total", total_amount, False, True)]) }}
+        {{ section("Información de Pago") }}
+        {{ row([("Tarjeta", "•••• " ~ payment_last_four)]) }}
+        {{ row([("Transacción", transaction_id, True)]) }}
+        <tr>
+          <td class="pad" style="padding:20px 24px 24px;">{{ button(purchases_url, "Ver mis reservas") }}</td>
+        </tr>
+      </table>
+    </td>
+  </tr>
 
-        <div class="tickets-section">
-            <h3>🎫 Tus Entradas</h3>
-            <p>Presenta el código QR de cada boleta en la entrada del cine:</p>
-            {% for ticket in tickets %}
-            <div class="ticket-item">
-                <table width="100%" cellpadding="0" cellspacing="0" border="0" style="table-layout: fixed;">
-                    <tr>
-                        <td style="padding: 14px 15px; vertical-align: middle; word-break: break-word;">
-                            <div class="ticket-code">{{ ticket.code }}</div>
-                            <div style="margin-top: 5px; color: #555; font-size: 13px;">Asiento: {{ ticket.seat }}</div>
-                            <div style="margin-top: 5px; color: #28a745; font-weight: bold; font-size: 12px; text-transform: uppercase; letter-spacing: 0.5px;">
-                                {% if ticket.status == 'ACTIVE' %}ACTIVO{% else %}{{ ticket.status }}{% endif %}
-                            </div>
-                        </td>
-                        <td style="padding: 12px; text-align: center; vertical-align: middle; width: 116px;">
-                            <img src="cid:{{ ticket.qr_cid }}"
-                                 alt="QR {{ ticket.code }}"
-                                 width="100" height="100"
-                                 style="display: block; margin: 0 auto; border: 2px solid #ddd; border-radius: 6px; max-width: 100%;">
-                        </td>
-                    </tr>
-                </table>
-            </div>
-            {% endfor %}
-        </div>
-
-        <div class="payment-info">
-            <h3>💳 Información de Pago</h3>
-            <div class="detail-item">
-                <span class="detail-label">Tarjeta:</span>
-                <span class="detail-value">**** **** **** {{ payment_last_four }}</span>
-            </div>
-            <div class="detail-item">
-                <span class="detail-label">Transacción:</span>
-                <span class="detail-value">{{ transaction_id }}</span>
-            </div>
-        </div>
-
-
-        <div class="highlight">
-            <h4>📋 Instrucciones Importantes:</h4>
-            <ul>
-                <li>Llega al menos <strong>30 minutos antes</strong> del inicio de la función</li>
-                <li>Dirígete al <strong>{{ theater_name }}</strong> en {{ theater_location }}</li>
-                <li>Presenta tus códigos de entrada en la taquilla del cine</li>
-                <li>Los códigos son <strong>únicos y no transferibles</strong></li>
-                <li>Conserva este email como comprobante de compra</li>
-                <li>En caso de cancelación, contacta nuestro soporte</li>
+  <tr>
+    <td style="padding-top:16px;">
+      <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" class="note" style="background:#f6f7f9;border:1px solid #d6dae0;border-radius:6px;">
+        <tr>
+          <td class="pad" style="padding:20px 24px;">
+            <h2 class="ink" style="margin:0 0 10px;font-size:12px;font-weight:700;letter-spacing:0.14em;text-transform:uppercase;color:#15171a;">Instrucciones Importantes:</h2>
+            <ul class="mute" style="margin:0;padding-left:18px;font-size:14px;line-height:1.7;color:#3c4148;">
+              <li>Llega al menos <strong class="ink" style="color:#15171a;">30 minutos antes</strong> del inicio de la función</li>
+              <li>Dirígete al <strong class="ink" style="color:#15171a;">{{ theater_name }}</strong> en {{ theater_location }}</li>
+              <li>Presenta tus códigos de entrada en la taquilla del cine</li>
+              <li>Los códigos son <strong class="ink" style="color:#15171a;">únicos y no transferibles</strong></li>
+              <li>Conserva este email como comprobante de compra</li>
+              <li>En caso de cancelación, contacta nuestro soporte</li>
             </ul>
-        </div>
+          </td>
+        </tr>
+      </table>
+    </td>
+  </tr>
 
-        <div style="text-align: center; margin: 30px 0;">
-            <a href="#"
-               style="background-color: #2575fc;
-              color: white;
-              padding: 15px 30px;
-              text-decoration: none;
-              border-radius: 6px;
-              font-weight: bold;
-              font-size: 16px;
-              font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-              display: inline-block;
-              text-align: center;">
-                Ver mis reservas
-            </a>
-        </div>
-        <p>Si tienes alguna pregunta, no dudes en contactarnos en <a href="mailto:{{ support_email }}">{{ support_email }}</a></p>
+  <tr>
+    <td class="pad mute" style="padding:20px 6px 0;font-size:14px;line-height:1.6;color:#3c4148;">
+      <p style="margin:0 0 10px;">Si tienes alguna pregunta, no dudes en contactarnos en <a href="mailto:{{ support_email }}" style="color:#4338a8;">{{ support_email }}</a></p>
+      <p class="ink" style="margin:0 0 10px;font-weight:700;color:#15171a;">¡Disfruta de la película!</p>
+      <p style="margin:0;">Atentamente,<br>El equipo de <strong class="ink" style="color:#15171a;">CinemaPlus</strong></p>
+    </td>
+  </tr>
+{% endblock %}
 
-        <p><strong>¡Disfruta de la película! 🍿</strong></p>
-
-        <p>Atentamente,<br>El equipo de <strong>Cinema Tickets</strong></p>
-    </div>
-
-    <div class="footer">
-        <p><strong>© 2024 Cinema Tickets. Todos los derechos reservados.</strong></p>
-        <p>Este es un mensaje automático, por favor no respondas a esta dirección de correo.</p>
-        <p><small>Si recibiste este correo por error, por favor ignóralo.</small></p>
-        <p>
-            <a href="mailto:{{ support_email }}">Soporte</a> |
-            <a href="#">Política de Privacidad</a> |
-            <a href="#">Términos de Servicio</a>
-        </p>
-    </div>
-</div>
-</body>
-</html>
+{% block footer %}
+      <p style="margin:0 0 6px;"><strong class="ink" style="color:#15171a;">© {{ year }} CinemaPlus. Todos los derechos reservados.</strong></p>
+      <p style="margin:0 0 6px;">Este es un mensaje automático, por favor no respondas a esta dirección de correo.</p>
+      <p style="margin:0 0 6px;">Si recibiste este correo por error, por favor ignóralo.</p>
+      <p style="margin:0;"><a href="mailto:{{ support_email }}" style="display:inline-block;padding:12px 0;color:#4338a8;">Soporte</a></p>
+{% endblock %}
