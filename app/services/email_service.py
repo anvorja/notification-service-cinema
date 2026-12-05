@@ -31,7 +31,8 @@ _template_env = Environment(
 
 
 def _format_currency(amount: float) -> str:
-    return f"${amount:,.0f} COP"
+    """Como se escribe en Colombia: punto para los miles ($45.700 COP)."""
+    return f"${amount:,.0f} COP".replace(",", ".")
 
 
 def _format_datetime(iso_str: str) -> tuple[str, str]:
@@ -84,7 +85,7 @@ def _build_message(subject: str, html_content: str, to_email: str, images: dict[
     y un enlace a otro servidor le entregaría el contenido a un tercero.
     """
     msg = MIMEMultipart("related")
-    msg["From"] = f'"Cinema Tickets" <{settings.EMAIL_USER}>'
+    msg["From"] = f'"CinemaPlus" <{settings.EMAIL_USER}>'
     msg["To"] = to_email
     msg["Subject"] = subject
     # Siempre el mismo para el mismo correo: si saliera dos veces, el buzón puede reconocerlo.
@@ -150,7 +151,7 @@ async def send_refund_confirmation(event: dict) -> None:
     template = _template_env.get_template("refund_confirmation.html")
     html = template.render(**template_data)
 
-    subject = f"Reembolso Procesado #{event.get('order_id')} - Cinema Tickets"
+    subject = f"Reembolso Procesado #{event.get('order_id')} - CinemaPlus"
     await _send_raw_email(subject, html, event["user_email"])
 
 
@@ -173,7 +174,7 @@ async def send_password_reset_email(event: dict) -> None:
     template = _template_env.get_template("password_reset.html")
     html = template.render(**template_data)
 
-    subject = "Restablece tu contraseña - Cinema Tickets"
+    subject = "Restablece tu contraseña - CinemaPlus"
     await _send_raw_email(subject, html, event["user_email"])
 
 
@@ -231,5 +232,5 @@ async def send_purchase_confirmation(event: dict) -> None:
     template = _template_env.get_template("purchase_confirmation.html")
     html = template.render(**template_data)
 
-    subject = f"Confirmación de Compra #{event.get('order_id')} - Cinema Tickets"
+    subject = f"Confirmación de Compra #{event.get('order_id')} - CinemaPlus"
     await _send_raw_email(subject, html, event["user_email"], images)
