@@ -98,8 +98,10 @@ Si no llega, revisa también la carpeta de spam.
 **Solo para el entorno local:** la sesión la emite auth-service dentro de su contenedor, sin la contraseña de la cuenta.
 No funcionan contra producción.
 
+## Comandos con mi cuenta
 
-
-  DESTINO=andres.vorja.vorja@gmail.com bash scripts/comprar.sh
-  DESTINO=andres.vorja.vorja@gmail.com bash scripts/reembolso.sh
-  DESTINO=andres.vorja.vorja@gmail.com bash scripts/contrasena.sh
+```bash
+DESTINO=andres.vorja.vorja@gmail.com bash scripts/comprar.sh
+DESTINO=andres.vorja.vorja@gmail.com bash scripts/reembolso.sh
+DESTINO=andres.vorja.vorja@gmail.com bash scripts/contrasena.sh
+```
