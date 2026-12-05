@@ -14,6 +14,8 @@ correo. No valida reglas de negocio; si algo falla, ver "Envío masivo y fallos"
 - FastAPI + Uvicorn, puerto **8001** (sin ruta pública vía Traefik — servicio interno)
 - `aiokafka` para el consumer
 - `aiosmtplib` + `jinja2` para el envío (plantillas HTML en `app/templates/`)
+- `segno` para el QR de cada boleta: se genera aquí y va adjunto al correo (`cid:`). El código con el que se entra a
+  la sala no sale a ningún servicio externo, y Gmail y Outlook sí muestran la imagen.
 - Redis para no repetir correos; sin base de datos propia
 
 ## Eventos Kafka
@@ -69,7 +71,7 @@ Ver `.env.example` para la plantilla completa. `Settings.model_config` tiene
 
 ## Dependencias de red
 
-Kafka, Redis y el servidor SMTP. No llama por HTTP a otro microservicio.
+Kafka, Redis y el servidor SMTP. No llama por HTTP a otro microservicio ni a servicios externos.
 
 ## Correr en local
 
