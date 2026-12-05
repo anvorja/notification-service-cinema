@@ -18,13 +18,14 @@ def test_mensaje_repetido_envia_un_solo_correo(buzon):
 
 def test_compra_y_reembolso_de_la_misma_orden_son_correos_distintos(buzon):
     entregar(Mensaje("purchase.confirmed", COMPRA))
-    entregar(Mensaje("order.refunded", {"order_id": 41, "user_email": "ana@cinemaplus.co"}))
+    entregar(Mensaje("order.refunded", {"order_id": 41, "user_id": 3, "user_email": "ana@cinemaplus.co", "movie_id": 12,
+                                         "quantity": 2, "total_amount": 45700}))
     assert [t for t, _ in buzon.enviados] == ["purchase.confirmed", "order.refunded"]
 
 
 def test_cada_pedido_de_contrasena_es_un_correo(buzon):
     for token in ("a", "b"):
-        entregar(Mensaje("auth.password_reset_requested", {"user_email": "ana@cinemaplus.co", "reset_token": token}))
+        entregar(Mensaje("auth.password_reset_requested", {"user_email": "ana@cinemaplus.co", "customer_name": "Ana", "reset_token": token}))
     assert len(buzon.enviados) == 2
 
 

@@ -39,6 +39,11 @@ Contrato completo de cada evento (payload, productor, semántica): ver
 
 `auto_offset_reset="latest"` — al arrancar sin offsets previos no reenvía eventos históricos.
 
+**Cada evento se valida antes de procesarlo** contra el schema de su topic (`app/kafka/contracts.py`). Si no lo
+cumple, va a `<topic>.dlq` con el campo que falló, sin el valor recibido. Se ignoran los campos que el schema no
+conoce, para que un productor pueda agregar uno opcional sin romper este servicio. Las copias de
+`app/kafka/schemas/` vienen de `kafka-schemas-cinema`: se actualizan allá con `python copias.py`, no a mano aquí.
+
 ## Envío masivo y fallos
 
 - **Varios a la vez:** cada copia envía `EMAIL_CONCURRENCY` correos en paralelo.
