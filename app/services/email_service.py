@@ -74,7 +74,7 @@ def _is_final(error: aiosmtplib.SMTPRecipientsRefused | aiosmtplib.SMTPDataError
 def _qr_png(data: str) -> bytes:
     """El QR de una boleta, hecho aquí: el código con el que se entra a la sala no sale a ningún servicio externo."""
     buffer = io.BytesIO()
-    segno.make(data, error="m", micro=False).save(buffer, kind="png", scale=4, border=2)
+    segno.make(data, error="m", micro=False).save(buffer, kind="png", scale=8, border=2)
     return buffer.getvalue()
 
 
@@ -132,7 +132,6 @@ async def send_refund_confirmation(event: dict) -> None:
     """
     cancel_date, _ = _format_datetime(event.get("cancelled_at", ""))
     if cancel_date == "N/A":
-        from datetime import datetime
         cancel_date = datetime.now().strftime("%d/%m/%Y")
 
     template_data = {
@@ -145,6 +144,7 @@ async def send_refund_confirmation(event: dict) -> None:
         "refund_id":      event.get("refund_id", "N/A"),
         "cancel_date":    cancel_date,
         "support_email":  settings.SUPPORT_EMAIL,
+        "year":           datetime.now(_BOGOTA_TZ).year,
     }
 
     template = _template_env.get_template("refund_confirmation.html")
@@ -167,6 +167,7 @@ async def send_password_reset_email(event: dict) -> None:
         "customer_name": event.get("customer_name", "Cliente"),
         "reset_link":    reset_link,
         "support_email": settings.SUPPORT_EMAIL,
+        "year": datetime.now(_BOGOTA_TZ).year,
     }
 
     template = _template_env.get_template("password_reset.html")
@@ -223,6 +224,8 @@ async def send_purchase_confirmation(event: dict) -> None:
         "payment_last_four": event.get("payment_last_four", "****"),
         "transaction_id": event.get("transaction_id", "N/A"),
         "support_email": settings.SUPPORT_EMAIL,
+        "year": datetime.now(_BOGOTA_TZ).year,
+        "purchases_url": f"{settings.FRONTEND_URL}/profile/purchases",
     }
 
     template = _template_env.get_template("purchase_confirmation.html")

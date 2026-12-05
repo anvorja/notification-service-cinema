@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="es" xmlns="http://www.w3.org/1999/xhtml" xmlns:o="urn:schemas-microsoft-com:office:office">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="x-apple-disable-message-reformatting">
+<meta name="color-scheme" content="light dark">
+<meta name="supported-color-schemes" content="light dark">
+<title>{% block title %}CinemaPlus{% endblock %}</title>
+<!--[if mso]><noscript><xml><o:OfficeDocumentSettings><o:PixelsPerInch>96</o:PixelsPerInch></o:OfficeDocumentSettings></xml></noscript><![endif]-->
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  body { margin: 0; padding: 0; width: 100% !important; background: #eceef1; -webkit-text-size-adjust: 100%; }
+  table { border-collapse: collapse; mso-table-lspace: 0; mso-table-rspace: 0; }
+  img { border: 0; outline: none; text-decoration: none; -ms-interpolation-mode: bicubic; }
+  a { color: #4338a8; text-underline-offset: 2px; }
+  ::selection { background: #4338a8; color: #ffffff; }
+  .num { font-variant-numeric: tabular-nums; }
+  @media (max-width: 620px) {
+    .wrap { padding: 16px 10px !important; }
+    .pad { padding-left: 18px !important; padding-right: 18px !important; }
+    .h1 { font-size: 22px !important; }
+    .film { font-size: 24px !important; }
+    .amount { font-size: 32px !important; }
+  }
+  @media (prefers-color-scheme: dark) {
+    body, .ground { background: #111316 !important; }
+    .card { background: #1a1d21 !important; border-color: #2c3036 !important; }
+    .rule { border-color: #2c3036 !important; }
+    .tint { background: #22213a !important; border-color: #2c3036 !important; }
+    .ink { color: #eef0f3 !important; }
+    .mute { color: #a1a7b0 !important; }
+    .seal { color: #b4adff !important; border-color: #b4adff !important; }
+    .sealrule { border-color: #8a80ff !important; }
+    .btn { background: #eef0f3 !important; color: #15171a !important; }
+    .btn a { color: #15171a !important; }
+    .note { background: #22252a !important; border-color: #2c3036 !important; }
+    a { color: #b4adff !important; }
+  }
+</style>
+</head>
+<body class="ground" style="margin:0;padding:0;background:#eceef1;">
+<div style="display:none;max-height:0;overflow:hidden;mso-hide:all;font-size:1px;line-height:1px;color:#eceef1;">{% block preheader %}{% endblock %}&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;</div>
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" class="ground" style="background:#eceef1;">
+<tr><td align="center" class="wrap" style="padding:28px 16px;">
+<!--[if mso]><table role="presentation" width="600" cellpadding="0" cellspacing="0" border="0"><tr><td><![endif]-->
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="max-width:600px;font-family:Archivo,'Helvetica Neue',Helvetica,Arial,sans-serif;">
+  <tr>
+    <td class="pad" style="padding:0 6px 16px;">
+      <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">
+        <tr>
+          <td class="ink" style="font-size:13px;font-weight:700;letter-spacing:0.24em;color:#15171a;">CINEMAPLUS</td>
+          <td align="right" class="mute num" style="font-family:'SFMono-Regular',Menlo,Consolas,monospace;font-size:12px;color:#5b6169;">{% block masthead_right %}{% endblock %}</td>
+        </tr>
+      </table>
+    </td>
+  </tr>
+{% block content %}{% endblock %}
+  <tr>
+    <td class="pad mute" style="padding:24px 6px 8px;font-size:12px;line-height:1.6;color:#5b6169;">
+{% block footer %}
+      <p style="margin:0 0 6px;"><strong class="ink" style="color:#15171a;">© {{ year }} CinemaPlus · Todos los derechos reservados</strong></p>
+      <p style="margin:0;"><a href="mailto:{{ support_email }}" style="display:inline-block;padding:12px 0;color:#4338a8;">{{ support_email }}</a></p>
+{% endblock %}
+    </td>
+  </tr>
+</table>
+<!--[if mso]></td></tr></table><![endif]-->
+</td></tr>
+</table>
+</body>
+</html>

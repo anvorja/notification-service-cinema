@@ -126,7 +126,7 @@ def test_el_qr_va_dentro_del_correo_y_no_sale_a_otro_servidor(smtp):
     asyncio.run(email_service.send_purchase_confirmation(COMPRA))
     [msg] = smtp.mensajes
     cuerpo = html(msg)
-    assert "qrserver" not in cuerpo and "http" not in re.findall(r'<img src="([^"]+)"', cuerpo)[0]
+    assert "qrserver" not in cuerpo and "http" not in re.findall(r'<img[^>]*src="([^"]+)"', cuerpo)[0]
     imagenes = {p["Content-ID"]: p.get_payload(decode=True) for p in msg.get_payload()[1:]}
     assert set(imagenes) == {"<qr0@cinemaplus>", "<qr1@cinemaplus>"}
     assert 'src="cid:qr0@cinemaplus"' in cuerpo and 'src="cid:qr1@cinemaplus"' in cuerpo
@@ -135,3 +135,20 @@ def test_el_qr_va_dentro_del_correo_y_no_sale_a_otro_servidor(smtp):
     assert imagenes["<qr1@cinemaplus>"] == email_service._qr_png("CINE-BBB222")
     assert imagenes["<qr0@cinemaplus>"].startswith(b"\x89PNG")
 
+
+
+def test_firma_cinemaplus_y_boton_a_mis_compras(smtp):
+    from datetime import datetime
+    asyncio.run(email_service.send_purchase_confirmation(COMPRA))
+    cuerpo = html(smtp.mensajes[0])
+    assert "Cinema Tickets" not in cuerpo and "CinemaPlus" in cuerpo
+    assert 'href="https://cinema.pruebas/profile/purchases"' in cuerpo
+    assert f"© {datetime.now().year} CinemaPlus" in cuerpo
+    assert 'href="#"' not in cuerpo  # ningún enlace a ninguna parte
+
+
+def test_reembolso_y_contrasena_firman_cinemaplus(smtp):
+    asyncio.run(email_service.send_refund_confirmation({"order_id": 41, "user_email": "a@cinemaplus.co", "total_amount": 1}))
+    asyncio.run(email_service.send_password_reset_email({"user_email": "a@cinemaplus.co", "reset_token": "t"}))
+    for msg in smtp.mensajes:
+        assert "Cinema Tickets" not in html(msg) and "CinemaPlus" in html(msg)
