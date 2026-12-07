@@ -1,5 +1,6 @@
-# src/notification/core/telemetry.py — igual en todos los servicios en Python, salvo que aquí no se instrumenta httpx: notification
-# no llama por HTTP a nadie (ni tiene httpx instalado) y la instrumentación dejaba un error en el log al arrancar.
+# src/notification/infrastructure/helpers/telemetry.py — igual en todos los servicios en Python, salvo que aquí no se
+# instrumenta httpx: notification no llama por HTTP a nadie (ni tiene httpx instalado) y la instrumentación dejaba un
+# error en el log al arrancar.
 """
 Trazas con OpenTelemetry. Cada petición recibe un trace_id que sigue por HTTP y por Kafka en el encabezado W3C
 `traceparent`, sale en cada línea de log y vuelve al cliente en `X-Request-Id`. Con OTEL_EXPORTER_OTLP_ENDPOINT las

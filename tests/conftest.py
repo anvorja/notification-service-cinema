@@ -18,8 +18,7 @@ import pytest  # noqa: E402
 import redis  # noqa: E402
 from redis.asyncio import Redis  # noqa: E402
 
-from notification.kafka import consumer  # noqa: E402
-from notification.services import sent  # noqa: E402
+from notification.app_service import container  # noqa: E402
 
 REDIS_URL = os.environ["REDIS_URL"]
 
@@ -41,14 +40,16 @@ def _limpio():
 
 def correr(coro_fn, con_redis=True):
     """Corre la corrutina con un cliente de Redis propio de ese bucle (o sin Redis)."""
+    sent = container.sent_mails
+
     async def principal():
-        sent._redis = Redis.from_url(REDIS_URL, decode_responses=True) if con_redis else None
+        sent.redis = Redis.from_url(REDIS_URL, decode_responses=True) if con_redis else None
         try:
             return await coro_fn()
         finally:
-            if sent._redis is not None:
-                await sent._redis.aclose()
-            sent._redis = None
+            if sent.redis is not None:
+                await sent.redis.aclose()
+            sent.redis = None
     return asyncio.run(principal())
 
 
@@ -77,11 +78,13 @@ def buzon(monkeypatch):
             Buzon.enviados.append((topic, evento))
         return enviar
 
-    async def apartar(msg, error):
-        if Buzon.apartar_falla:
-            raise ConnectionError("Kafka caído")
-        Buzon.apartados.append((msg.topic, error))
+    class ColaDeErrores:
+        async def set_aside(self, notice, error):
+            if Buzon.apartar_falla:
+                raise ConnectionError("Kafka caído")
+            Buzon.apartados.append((notice.kind, error))
 
-    monkeypatch.setattr(consumer, "_SENDERS", {t: remitente(t) for t in consumer._SENDERS})
-    monkeypatch.setattr(consumer, "_set_aside", apartar)
+    consumer = container.consumer
+    monkeypatch.setattr(consumer, "handlers", {t: remitente(t) for t in consumer.handlers})
+    monkeypatch.setattr(container.deliver_notice, "_dead_letters", ColaDeErrores())
     return Buzon
