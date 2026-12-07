@@ -31,7 +31,7 @@ from jinja2 import Environment, FileSystemLoader, select_autoescape
 
 # ── Paths ──────────────────────────────────────────────────────────────────────
 BASE_DIR    = Path(__file__).parent
-TEMPLATE_DIR = BASE_DIR / "app" / "templates"
+TEMPLATE_DIR = BASE_DIR / "src" / "notification" / "templates"
 OUTPUT_FILE  = BASE_DIR / "test_email_output.html"
 
 # ── Mock data — exactamente los 3 tickets del usuario ─────────────────────────

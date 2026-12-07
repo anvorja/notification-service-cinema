@@ -1,4 +1,4 @@
-# app/kafka/consumer.py
+# src/notification/kafka/consumer.py
 import asyncio
 import hashlib
 import json
@@ -9,16 +9,16 @@ from datetime import datetime, timezone
 from aiokafka import AIOKafkaConsumer, AIOKafkaProducer
 from aiokafka.errors import CommitFailedError, KafkaConnectionError
 
-from app.core.config import settings
-from app.core.telemetry import consuming, kafka_headers
-from app.kafka.contracts import checked
-from app.services.email_service import (
+from notification.core.config import settings
+from notification.core.telemetry import consuming, kafka_headers
+from notification.kafka.contracts import checked
+from notification.services.email_service import (
     EmailUnavailable,
     send_purchase_confirmation,
     send_refund_confirmation,
     send_password_reset_email,
 )
-from app.services.sent import Mail, claim, mark_sent, release
+from notification.services.sent import Mail, claim, mark_sent, release
 
 logger = logging.getLogger(__name__)
 

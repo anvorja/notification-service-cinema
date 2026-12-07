@@ -1,4 +1,4 @@
-# app/core/telemetry.py — igual en todos los servicios en Python, salvo que aquí no se instrumenta httpx: notification
+# src/notification/core/telemetry.py — igual en todos los servicios en Python, salvo que aquí no se instrumenta httpx: notification
 # no llama por HTTP a nadie (ni tiene httpx instalado) y la instrumentación dejaba un error en el log al arrancar.
 """
 Trazas con OpenTelemetry. Cada petición recibe un trace_id que sigue por HTTP y por Kafka en el encabezado W3C

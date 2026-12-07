@@ -1,4 +1,4 @@
-# app/services/email_service.py
+# src/notification/services/email_service.py
 #
 # Versión desacoplada del email_service del monolito.
 # Trabaja con dicts planos del evento Kafka — sin modelos SQLAlchemy ni acceso a BD.
@@ -17,7 +17,7 @@ import segno
 from jinja2 import Environment, FileSystemLoader, select_autoescape
 from zoneinfo import ZoneInfo
 
-from app.core.config import settings
+from notification.core.config import settings
 
 _BOGOTA_TZ = ZoneInfo("America/Bogota")
 

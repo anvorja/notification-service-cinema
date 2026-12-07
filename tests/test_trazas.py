@@ -1,6 +1,6 @@
 """El correo se envía dentro de la traza de la compra, y si se aparta en la cola de errores, la sigue."""
-from app.core import telemetry
-from app.kafka import consumer
+from notification.core import telemetry
+from notification.kafka import consumer
 from tests.conftest import COMPRA, Mensaje, correr
 
 TRACE_ID = "4bf92f3577b34da6a3ce929d0e0e4736"

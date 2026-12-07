@@ -27,9 +27,13 @@ dev = [
     "ruff==0.13.0",
 ]
 
-[tool.uv]
-# Todavía no es un paquete instalable: el código vive en app/ y se pasa a src/ en el paso 2 (MIGRACION-PYTHON.md).
-package = false
+[build-system]
+requires = ["uv_build>=0.13.13,<0.14"]
+build-backend = "uv_build"
+
+[tool.uv.build-backend]
+# El código vive en src/notification (el nombre del proyecto daría notification_service).
+module-name = "notification"
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
@@ -38,7 +42,7 @@ testpaths = ["tests"]
 # dominio. Al pasar a la plantilla hexagonal, el dominio exigirá 90 % como en booking y payment.
 [tool.coverage.run]
 branch = true
-source = ["app"]
+source_pkgs = ["notification"]
 
 [tool.coverage.report]
 fail_under = 80

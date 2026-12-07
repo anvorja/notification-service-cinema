@@ -3,8 +3,8 @@ import json
 
 import pytest
 
-from app.kafka import consumer
-from app.kafka.contracts import InvalidEvent, _SCHEMAS, checked, known_topics
+from notification.kafka import consumer
+from notification.kafka.contracts import InvalidEvent, _SCHEMAS, checked, known_topics
 
 TOPICS = sorted(consumer._SENDERS)
 

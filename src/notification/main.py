@@ -1,4 +1,4 @@
-# app/main.py
+# src/notification/main.py
 import asyncio
 import logging
 from contextlib import asynccontextmanager
@@ -6,9 +6,9 @@ from contextlib import asynccontextmanager
 from fastapi import FastAPI
 from prometheus_fastapi_instrumentator import Instrumentator
 
-from app.kafka.consumer import start_consumers
+from notification.kafka.consumer import start_consumers
 
-from app.core import telemetry
+from notification.core import telemetry
 
 telemetry.setup_logging()
 logger = logging.getLogger(__name__)
