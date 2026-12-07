@@ -1,6 +1,6 @@
 """Un correo por compra aunque Kafka repita el mensaje, y nada se pierde si el correo o Kafka fallan."""
 from notification.kafka import consumer
-from notification.services.email_service import EmailRejected, EmailUnavailable
+from notification.domain.model.errors import MailRejected as EmailRejected, MailUnavailable as EmailUnavailable
 from notification.services.sent import Mail, claim
 from tests.conftest import COMPRA, Mensaje, correr
 

@@ -12,12 +12,9 @@ from aiokafka.errors import CommitFailedError, KafkaConnectionError
 from notification.core.config import settings
 from notification.core.telemetry import consuming, kafka_headers
 from notification.kafka.contracts import checked
-from notification.services.email_service import (
-    EmailUnavailable,
-    send_purchase_confirmation,
-    send_refund_confirmation,
-    send_password_reset_email,
-)
+from notification.app_service.container import purchase_confirmed
+from notification.domain.model.errors import MailUnavailable
+from notification.services.email_service import send_password_reset_email, send_refund_confirmation
 from notification.services.sent import Mail, claim, mark_sent, release
 
 logger = logging.getLogger(__name__)
@@ -34,7 +31,7 @@ _RESTART_DELAY_SECONDS = 10
 _RETRY_DELAY_SECONDS = 15
 
 _SENDERS = {
-    "purchase.confirmed": send_purchase_confirmation,
+    "purchase.confirmed": purchase_confirmed,  # ya en el dominio: domain/usecase/notify_purchase.py
     "order.refunded": send_refund_confirmation,
     "auth.password_reset_requested": send_password_reset_email,
 }
@@ -87,7 +84,7 @@ async def _deliver_traced(msg) -> int:
     try:
         await _SENDERS[msg.topic](checked(msg.topic, msg.value))
         logger.info("Correo enviado | %s", key)
-    except EmailUnavailable as exc:
+    except MailUnavailable as exc:
         logger.error("Correo no disponible, se reintenta en %ds: %s", _RETRY_DELAY_SECONDS, exc)
         await release(key)
         return _RETRY_DELAY_SECONDS

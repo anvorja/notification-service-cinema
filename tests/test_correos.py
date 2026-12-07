@@ -6,10 +6,17 @@ from types import SimpleNamespace
 import aiosmtplib
 import pytest
 
-from notification.core.config import settings
+from notification.app_service.container import purchase_confirmed
+from notification.app_service.settings import settings
+from notification.domain.model.errors import MailRejected, MailUnavailable
+from notification.infrastructure.driven_adapters import smtp_mailer
 from notification.services import email_service
-from notification.services.email_service import EmailRejected, EmailUnavailable
 from tests.conftest import COMPRA
+
+
+def comprar(evento):
+    """El flujo de compra completo: evento ya validado → dominio → caso de uso → adaptador SMTP."""
+    asyncio.run(purchase_confirmed(evento))
 
 
 @pytest.fixture
@@ -35,7 +42,7 @@ def smtp(monkeypatch):
                 raise estado.error
             estado.mensajes.append(msg)
 
-    monkeypatch.setattr(email_service.aiosmtplib, "SMTP", SMTP)
+    monkeypatch.setattr(smtp_mailer.aiosmtplib, "SMTP", SMTP)
     monkeypatch.setattr(settings, "EMAIL_USER", "boletas@cinemaplus.co")
     monkeypatch.setattr(settings, "EMAIL_APP_PASSWORD", "clave-de-pruebas")
     return estado
@@ -46,7 +53,7 @@ def html(msg):
 
 
 def test_confirmacion_de_compra(smtp):
-    asyncio.run(email_service.send_purchase_confirmation(COMPRA))
+    comprar(COMPRA)
     [msg] = smtp.mensajes
     assert msg["To"] == "ana@cinemaplus.co" and msg["Subject"] == "Confirmación de Compra #41 - CinemaPlus"
     cuerpo = html(msg)
@@ -58,12 +65,12 @@ def test_confirmacion_de_compra(smtp):
 
 def test_compra_sin_funcion_dice_por_confirmar(smtp):
     evento = {k: v for k, v in COMPRA.items() if k not in ("theater_name", "show_date", "show_time")}
-    asyncio.run(email_service.send_purchase_confirmation(evento))
+    comprar(evento)
     assert html(smtp.mensajes[0]).count("Por confirmar") >= 3
 
 
 def test_los_datos_del_cliente_no_inyectan_html(smtp):
-    asyncio.run(email_service.send_purchase_confirmation(COMPRA | {"customer_name": "<script>x()</script>"}))
+    comprar(COMPRA | {"customer_name": "<script>x()</script>"})
     cuerpo = html(smtp.mensajes[0])
     assert "<script>x()" not in cuerpo and "&lt;script&gt;" in cuerpo
 
@@ -88,7 +95,7 @@ def test_restablecer_contrasena_lleva_el_enlace(smtp):
 def test_el_mismo_correo_lleva_el_mismo_message_id(smtp):
     # Si saliera dos veces, el buzón puede reconocerlo como repetido.
     for _ in range(2):
-        asyncio.run(email_service.send_purchase_confirmation(COMPRA))
+        comprar(COMPRA)
     a, b = smtp.mensajes
     assert a["Message-ID"] == b["Message-ID"] and re.fullmatch(r"<[0-9a-f]{64}@cinemaplus\.co>", a["Message-ID"])
 
@@ -103,27 +110,27 @@ def test_puerto_465_usa_tls_y_587_starttls(smtp, monkeypatch):
 
 @pytest.mark.parametrize(("error", "esperado"), [
     (aiosmtplib.SMTPRecipientsRefused([aiosmtplib.SMTPRecipientRefused(550, "5.1.1 no existe", "x@y.co")]),
-     EmailRejected),
+     MailRejected),
     (aiosmtplib.SMTPRecipientsRefused([aiosmtplib.SMTPRecipientRefused(450, "4.2.1 intente luego", "x@y.co")]),
-     EmailUnavailable),
-    (aiosmtplib.SMTPDataError(550, "5.4.5 Daily sending quota exceeded"), EmailUnavailable),
-    (aiosmtplib.SMTPServerDisconnected("se cayó"), EmailUnavailable),
-    (OSError("sin red"), EmailUnavailable),
+     MailUnavailable),
+    (aiosmtplib.SMTPDataError(550, "5.4.5 Daily sending quota exceeded"), MailUnavailable),
+    (aiosmtplib.SMTPServerDisconnected("se cayó"), MailUnavailable),
+    (OSError("sin red"), MailUnavailable),
 ])
 def test_cada_error_del_servidor_se_clasifica(smtp, error, esperado):
     smtp.error = error
     with pytest.raises(esperado):
-        asyncio.run(email_service.send_purchase_confirmation(COMPRA))
+        comprar(COMPRA)
 
 
 def test_sin_credenciales_no_envia_nada(smtp, monkeypatch):
     monkeypatch.setattr(settings, "EMAIL_USER", "")
-    asyncio.run(email_service.send_purchase_confirmation(COMPRA))
+    comprar(COMPRA)
     assert smtp.mensajes == []
 
 
 def test_el_qr_va_dentro_del_correo_y_no_sale_a_otro_servidor(smtp):
-    asyncio.run(email_service.send_purchase_confirmation(COMPRA))
+    comprar(COMPRA)
     [msg] = smtp.mensajes
     cuerpo = html(msg)
     assert "qrserver" not in cuerpo and "http" not in re.findall(r'<img[^>]*src="([^"]+)"', cuerpo)[0]
@@ -131,15 +138,15 @@ def test_el_qr_va_dentro_del_correo_y_no_sale_a_otro_servidor(smtp):
     assert set(imagenes) == {"<qr0@cinemaplus>", "<qr1@cinemaplus>"}
     assert 'src="cid:qr0@cinemaplus"' in cuerpo and 'src="cid:qr1@cinemaplus"' in cuerpo
     # Cada imagen es el QR del código de su boleta, en el mismo orden.
-    assert imagenes["<qr0@cinemaplus>"] == email_service._qr_png("CINE-AAA111")
-    assert imagenes["<qr1@cinemaplus>"] == email_service._qr_png("CINE-BBB222")
+    assert imagenes["<qr0@cinemaplus>"] == smtp_mailer.qr_png("CINE-AAA111")
+    assert imagenes["<qr1@cinemaplus>"] == smtp_mailer.qr_png("CINE-BBB222")
     assert imagenes["<qr0@cinemaplus>"].startswith(b"\x89PNG")
 
 
 
 def test_firma_cinemaplus_y_boton_a_mis_compras(smtp):
     from datetime import datetime
-    asyncio.run(email_service.send_purchase_confirmation(COMPRA))
+    comprar(COMPRA)
     cuerpo = html(smtp.mensajes[0])
     assert "Cinema Tickets" not in cuerpo and "CinemaPlus" in cuerpo
     assert 'href="https://cinema.pruebas/profile/purchases"' in cuerpo
@@ -156,4 +163,11 @@ def test_reembolso_y_contrasena_firman_cinemaplus(smtp):
 
 @pytest.mark.parametrize(("monto", "texto"), [(45700, "$45.700 COP"), (1250000, "$1.250.000 COP"), (900, "$900 COP"), (0, "$0 COP")])
 def test_montos_con_punto_de_miles(monto, texto):
-    assert email_service._format_currency(monto) == texto
+    assert smtp_mailer.format_currency(monto) == texto
+
+
+def test_un_dato_de_la_pelicula_en_null_dice_na_y_no_none(smtp):
+    """Antes el correo decía «None» si booking mandaba el campo en null; ahora, como si no viniera: «N/A»."""
+    comprar(COMPRA | {"movie_genre": None, "movie_duration": None, "movie_rating": None, "transaction_id": None})
+    cuerpo = html(smtp.mensajes[0])
+    assert "None" not in cuerpo and cuerpo.count("N/A") >= 4
