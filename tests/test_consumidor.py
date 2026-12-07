@@ -110,7 +110,7 @@ def test_si_el_consumidor_cae_se_reinicia(monkeypatch):
 
 
 def test_sin_kafka_la_salud_dice_que_el_consumidor_esta_detenido():
-    from notification.main import app, health, lifespan
+    from notification.app_service.main import app, health, lifespan
 
     async def arrancar_y_preguntar():
         async with lifespan(app):
@@ -121,7 +121,7 @@ def test_sin_kafka_la_salud_dice_que_el_consumidor_esta_detenido():
 
 
 def test_con_el_consumidor_vivo_la_salud_esta_bien(monkeypatch):
-    from notification import main
+    from notification.app_service import main
 
     async def consumir_para_siempre():
         await asyncio.Event().wait()

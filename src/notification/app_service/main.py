@@ -1,5 +1,5 @@
-# src/notification/main.py — LEGADO: la app (lifespan y /health). Pasa a app_service/main.py en su propio PR, junto con
-# el comando de arranque en el Dockerfile y en los compose de desarrollo de infra.
+# src/notification/app_service/main.py — la app: arranca el consumidor de Kafka (lifespan), publica /health y las
+# métricas. Es la raíz de composición junto con container.py; se arranca con uvicorn notification.app_service.main:app.
 import asyncio
 import logging
 from contextlib import asynccontextmanager
