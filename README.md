@@ -86,7 +86,7 @@ todas, también las indirectas. Para añadir una: `uv add <paquete>==<versión>`
 ```bash
 # Standalone (requiere Kafka accesible y las credenciales en .env)
 uv sync                     # crea .venv con exactamente lo de uv.lock (Python según .python-version)
-uv run uvicorn notification.main:app --reload --port 8001
+uv run uvicorn notification.app_service.main:app --reload --port 8001
 
 # Como parte del stack completo
 cd ../infra-cinema
@@ -97,20 +97,18 @@ docker compose -f docker-compose.yml -f docker-compose.dev.yml up --build notifi
 
 ## Arquitectura
 
-El servicio va pasando a la plantilla limpia (hexagonal) de la guía de Python, por pasos (`MIGRACION-PYTHON.md` en la
+El servicio sigue la plantilla limpia (hexagonal) de la guía de Python; se migró por pasos (`MIGRACION-PYTHON.md` en la
 documentación de conjunto). `src/notification/` tiene ya los paquetes de la plantilla —`domain/model`,
-`domain/usecase`, `infrastructure/` y `app_service/`—. Del código de antes solo queda `main.py`, que pasa a
-`app_service/` en su propio PR.
+`domain/usecase`, `infrastructure/` y `app_service/`—, y ya no queda código de antes.
 
 Las reglas se comprueban en el CI:
 
 ```bash
-uv run lint-imports                     # capas, dominio sin frameworks, y lo nuevo sin apoyarse en el código de antes
+uv run lint-imports                     # capas, dominio sin frameworks, entry points sin driven adapters
 uv run pytest -m architecture           # nombres del dominio y paquetes permitidos
 ```
 
-Cuando un módulo de antes migra, se quita de las dos listas de legado (el contrato `LEGADO` en `pyproject.toml` y
-`LEGADO` en `tests/architecture/test_arquitectura.py`). Las listas solo se acortan.
+El servicio arranca con `uvicorn notification.app_service.main:app`.
 
 ## Pruebas
 

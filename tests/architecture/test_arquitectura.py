@@ -14,8 +14,6 @@ DOMINIO = PAQUETE / "domain"
 SUFIJOS_TECNICOS = ("dto", "request", "response", "schema", "data", "entity", "model")
 TECNOLOGIAS = ("redis", "kafka", "smtp", "jinja", "fastapi", "http", "pydantic")
 PLANTILLA = {"domain", "infrastructure", "app_service"}
-# Código de antes de la plantilla: sale de aquí cuando migra (paso 4 de MIGRACION-PYTHON.md). La lista solo se acorta.
-LEGADO = {"main.py"}
 
 
 def _clases_del_dominio() -> list[str]:
@@ -32,11 +30,7 @@ def test_el_dominio_no_usa_sufijos_tecnicos_ni_nombres_de_tecnologia():
     assert culpables == []
 
 
-def test_solo_hay_paquetes_de_la_plantilla_y_el_legado_que_falta_migrar():
+def test_solo_hay_paquetes_de_la_plantilla():
+    """Ya no hay código de antes: todo vive en domain, infrastructure o app_service (más las plantillas de correo)."""
     presentes = {p.name for p in PAQUETE.iterdir() if p.name not in ("__init__.py", "__pycache__", "templates")}
-    assert presentes <= PLANTILLA | LEGADO, f"paquete fuera de la plantilla: {presentes - PLANTILLA - LEGADO}"
-
-
-def test_el_legado_que_ya_migro_sale_de_la_lista():
-    """Si un módulo del legado ya no existe, hay que quitarlo de LEGADO: la lista solo se acorta."""
-    assert all((PAQUETE / nombre).exists() for nombre in LEGADO), "quitar de LEGADO lo que ya migró"
+    assert presentes <= PLANTILLA, f"fuera de la plantilla: {presentes - PLANTILLA}"

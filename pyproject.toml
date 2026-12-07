@@ -51,9 +51,8 @@ fail_under = 80
 show_missing = true
 skip_covered = true
 
-# Reglas de arquitectura (guía 10.8): `uv run lint-imports`, también en el CI. El código de antes de la plantilla
-# (main.py) todavía no entra en las capas: pasa a ellas flujo por flujo en el paso 4 de
-# MIGRACION-PYTHON.md, y cada módulo que migra sale de la lista de LEGADO de abajo. La lista solo se acorta.
+# Reglas de arquitectura (guía 10.8): `uv run lint-imports`, también en el CI. Todo el código está ya en las capas de
+# la plantilla (MIGRACION-PYTHON.md); tests/architecture revisa además nombres y paquetes permitidos.
 [tool.importlinter]
 root_package = "notification"
 include_external_packages = true
@@ -82,9 +81,3 @@ name = "Los entry points no usan los driven adapters (eso se conecta en app_serv
 type = "forbidden"
 source_modules = ["notification.infrastructure.entry_points"]
 forbidden_modules = ["notification.infrastructure.driven_adapters"]
-
-[[tool.importlinter.contracts]]
-name = "LEGADO: lo nuevo no se apoya en el código de antes de la plantilla"
-type = "forbidden"
-source_modules = ["notification.domain", "notification.infrastructure", "notification.app_service"]
-forbidden_modules = ["notification.main"]

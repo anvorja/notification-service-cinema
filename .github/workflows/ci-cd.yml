@@ -64,7 +64,7 @@ jobs:
       - name: Compilar todo el código
         run: uv run --frozen python -m compileall -q src
       - name: La app carga (configuración e imports)
-        run: uv run --frozen python -c "import notification.main"
+        run: uv run --frozen python -c "import notification.app_service.main"
       - name: Reglas de arquitectura (import-linter, contratos en pyproject.toml)
         run: uv run --frozen lint-imports
       - name: Pruebas (pytest)
@@ -93,7 +93,7 @@ jobs:
           cache-from: type=gha
           cache-to: type=gha,mode=max
       - name: Prueba de humo (la app carga dentro de la imagen, sin red)
-        run: docker run --rm --network none -e EMAIL_USER -e EMAIL_APP_PASSWORD --entrypoint python notification-service-cinema:ci -c "import notification.main"
+        run: docker run --rm --network none -e EMAIL_USER -e EMAIL_APP_PASSWORD --entrypoint python notification-service-cinema:ci -c "import notification.app_service.main"
       # En main y develop: la imagen probada viaja al job de publicación, que corre cuando pasan todos los checks.
       - name: Guardar la imagen probada
         if: github.event_name == 'push' && (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/develop')
