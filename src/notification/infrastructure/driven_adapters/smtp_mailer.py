@@ -19,6 +19,7 @@ import segno
 from jinja2 import Environment, FileSystemLoader, select_autoescape
 
 from notification.domain.model.errors import MailRejected, MailUnavailable
+from notification.domain.model.password_reset import PasswordReset
 from notification.domain.model.purchase import PurchaseConfirmation
 from notification.domain.model.refund import RefundConfirmation
 
@@ -160,3 +161,12 @@ class SmtpMailer:
             year=datetime.now(BOGOTA).year,
         )
         await self.send(f"Reembolso Procesado #{refund.order_id} - CinemaPlus", html, refund.email)
+
+    async def send_password_reset(self, reset: PasswordReset) -> None:
+        html = templates.get_template("password_reset.html").render(
+            customer_name=reset.customer_name,
+            reset_link=f"{self._config.FRONTEND_URL}/reset-password?token={reset.token}",
+            support_email=self._config.SUPPORT_EMAIL,
+            year=datetime.now(BOGOTA).year,
+        )
+        await self.send("Restablece tu contraseña - CinemaPlus", html, reset.email)

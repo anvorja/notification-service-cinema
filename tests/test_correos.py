@@ -6,12 +6,16 @@ from types import SimpleNamespace
 import aiosmtplib
 import pytest
 
-from notification.app_service.container import order_refunded, purchase_confirmed
+from notification.app_service.container import order_refunded, password_reset_requested, purchase_confirmed
 from notification.app_service.settings import settings
 from notification.domain.model.errors import MailRejected, MailUnavailable
 from notification.infrastructure.driven_adapters import smtp_mailer
-from notification.services import email_service
 from tests.conftest import COMPRA
+
+
+def contrasena(email="a@cinemaplus.co", token="t", nombre="Ana"):
+    """El flujo de contraseña completo: evento ya validado → dominio → caso de uso → adaptador SMTP."""
+    asyncio.run(password_reset_requested({"user_email": email, "customer_name": nombre, "reset_token": token}))
 
 
 def reembolsar(evento):
@@ -91,9 +95,7 @@ def test_reembolso(smtp):
 
 
 def test_restablecer_contrasena_lleva_el_enlace(smtp):
-    asyncio.run(email_service.send_password_reset_email(
-        {"user_email": "ana@cinemaplus.co", "customer_name": "Ana", "reset_token": "tok-123"},
-    ))
+    contrasena("ana@cinemaplus.co", "tok-123")
     assert "https://cinema.pruebas/reset-password?token=tok-123" in html(smtp.mensajes[0])
 
 
@@ -106,10 +108,10 @@ def test_el_mismo_correo_lleva_el_mismo_message_id(smtp):
 
 
 def test_puerto_465_usa_tls_y_587_starttls(smtp, monkeypatch):
-    asyncio.run(email_service.send_password_reset_email({"user_email": "a@cinemaplus.co", "reset_token": "t"}))
+    contrasena()
     assert (smtp.conexion["use_tls"], smtp.conexion["start_tls"]) == (True, False)
     monkeypatch.setattr(settings, "EMAIL_PORT", 587)
-    asyncio.run(email_service.send_password_reset_email({"user_email": "a@cinemaplus.co", "reset_token": "t"}))
+    contrasena()
     assert (smtp.conexion["use_tls"], smtp.conexion["start_tls"]) == (False, True)
 
 
@@ -162,7 +164,7 @@ def test_firma_cinemaplus_y_boton_a_mis_compras(smtp):
 def test_reembolso_y_contrasena_firman_cinemaplus(smtp):
     reembolsar({"order_id": 41, "user_id": 3, "user_email": "a@cinemaplus.co", "movie_id": 12, "quantity": 1,
                 "total_amount": 1})
-    asyncio.run(email_service.send_password_reset_email({"user_email": "a@cinemaplus.co", "reset_token": "t"}))
+    contrasena()
     for msg in smtp.mensajes:
         assert "Cinema Tickets" not in html(msg) and "CinemaPlus" in html(msg)
 
