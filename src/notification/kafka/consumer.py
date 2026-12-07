@@ -12,9 +12,8 @@ from aiokafka.errors import CommitFailedError, KafkaConnectionError
 from notification.core.config import settings
 from notification.core.telemetry import consuming, kafka_headers
 from notification.kafka.contracts import checked
-from notification.app_service.container import order_refunded, purchase_confirmed
+from notification.app_service.container import order_refunded, password_reset_requested, purchase_confirmed
 from notification.domain.model.errors import MailUnavailable
-from notification.services.email_service import send_password_reset_email
 from notification.services.sent import Mail, claim, mark_sent, release
 
 logger = logging.getLogger(__name__)
@@ -33,7 +32,7 @@ _RETRY_DELAY_SECONDS = 15
 _SENDERS = {
     "purchase.confirmed": purchase_confirmed,  # ya en el dominio: domain/usecase/notify_purchase.py
     "order.refunded": order_refunded,  # ya en el dominio: domain/usecase/notify_refund.py
-    "auth.password_reset_requested": send_password_reset_email,
+    "auth.password_reset_requested": password_reset_requested,  # domain/usecase/notify_password_reset.py
 }
 
 
