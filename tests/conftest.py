@@ -18,8 +18,8 @@ import pytest  # noqa: E402
 import redis  # noqa: E402
 from redis.asyncio import Redis  # noqa: E402
 
-from app.kafka import consumer  # noqa: E402
-from app.services import sent  # noqa: E402
+from notification.kafka import consumer  # noqa: E402
+from notification.services import sent  # noqa: E402
 
 REDIS_URL = os.environ["REDIS_URL"]
 

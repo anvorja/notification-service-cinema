@@ -1,4 +1,4 @@
-# app/core/config.py
+# src/notification/core/config.py
 from pydantic_settings import BaseSettings
 
 

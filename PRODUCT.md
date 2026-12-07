@@ -23,7 +23,7 @@ El correo de compra es la boleta: no hay boleta impresa. Cada silla lleva su pro
 
 ## Operating Context
 
-- Plantillas Jinja2 en `app/templates/` (`purchase_confirmation.html`, `refund_confirmation.html`, `password_reset.html`), enviadas por SMTP con aiosmtplib. El QR va como imagen adjunta referenciada con `cid:`.
+- Plantillas Jinja2 en `src/notification/templates/` (`purchase_confirmation.html`, `refund_confirmation.html`, `password_reset.html`), enviadas por SMTP con aiosmtplib. El QR va como imagen adjunta referenciada con `cid:`.
 - Clientes de correo reales: Gmail (web y app), Outlook, Apple Mail. HTML de correo: tablas, estilos en línea, sin JavaScript; Gmail no muestra imágenes `data:`.
 - Idioma español (Colombia); montos en COP.
 - La web (`cinema_ui`) alterna dos diseños por temporada (Tablero y Glass). Decisión del usuario (2026-12-05): los correos tienen **identidad propia**, sobria y atemporal, que convive con ambas temporadas sin depender de ninguna.

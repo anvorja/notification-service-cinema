@@ -7,7 +7,7 @@
         "rule": "low-contrast",
         "value": "*",
         "files": [
-          "app/templates/_layout.html"
+          "src/notification/templates/_layout.html"
         ],
         "createdAt": "2026-12-05T09:37:38.257Z",
         "reason": "agent: L46 es el preheader oculto del correo (display:none), su color igual al fondo es a propósito"

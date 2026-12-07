@@ -13,7 +13,7 @@ correo. No valida reglas de negocio; si algo falla, ver "Envío masivo y fallos"
 
 - FastAPI + Uvicorn, puerto **8001** (sin ruta pública vía Traefik — servicio interno)
 - `aiokafka` para el consumer
-- `aiosmtplib` + `jinja2` para el envío (plantillas HTML en `app/templates/`)
+- `aiosmtplib` + `jinja2` para el envío (plantillas HTML en `src/notification/templates/`)
 - `segno` para el QR de cada boleta: se genera aquí y va adjunto al correo (`cid:`). El código con el que se entra a
   la sala no sale a ningún servicio externo, y Gmail y Outlook sí muestran la imagen.
 - Redis para no repetir correos; sin base de datos propia
@@ -39,10 +39,10 @@ Contrato completo de cada evento (payload, productor, semántica): ver
 
 `auto_offset_reset="latest"` — al arrancar sin offsets previos no reenvía eventos históricos.
 
-**Cada evento se valida antes de procesarlo** contra el schema de su topic (`app/kafka/contracts.py`). Si no lo
+**Cada evento se valida antes de procesarlo** contra el schema de su topic (`src/notification/kafka/contracts.py`). Si no lo
 cumple, va a `<topic>.dlq` con el campo que falló, sin el valor recibido. Se ignoran los campos que el schema no
 conoce, para que un productor pueda agregar uno opcional sin romper este servicio. Las copias de
-`app/kafka/schemas/` vienen de `kafka-schemas-cinema`: se actualizan allá con `python copias.py`, no a mano aquí.
+`src/notification/kafka/schemas/` vienen de `kafka-schemas-cinema`: se actualizan allá con `python copias.py`, no a mano aquí.
 
 ## Envío masivo y fallos
 
@@ -86,7 +86,7 @@ todas, también las indirectas. Para añadir una: `uv add <paquete>==<versión>`
 ```bash
 # Standalone (requiere Kafka accesible y las credenciales en .env)
 uv sync                     # crea .venv con exactamente lo de uv.lock (Python según .python-version)
-uv run uvicorn app.main:app --reload --port 8001
+uv run uvicorn notification.main:app --reload --port 8001
 
 # Como parte del stack completo
 cd ../infra-cinema
@@ -143,7 +143,7 @@ Cada petición recibe un `trace_id` (OpenTelemetry) que sigue por HTTP y por Kaf
 Sale en cada línea de log (`trace_id=…`) y vuelve al cliente en `X-Request-Id`: con él se encuentra la misma compra en
 los logs de todos los servicios. Cada correo se envía dentro de la traza de la compra que lo pidió. Con
 `OTEL_EXPORTER_OTLP_TRACES_ENDPOINT` (lo pone `infra-cinema/docker-compose.monitoring.yml`) las trazas se envían a
-Jaeger; sin ella, el id igual viaja. Código en `app/core/telemetry.py`.
+Jaeger; sin ella, el id igual viaja. Código en `src/notification/core/telemetry.py`.
 
 ## Flujo de trabajo: Gitflow
 

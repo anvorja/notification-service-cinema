@@ -6,9 +6,9 @@ from types import SimpleNamespace
 import aiosmtplib
 import pytest
 
-from app.core.config import settings
-from app.services import email_service
-from app.services.email_service import EmailRejected, EmailUnavailable
+from notification.core.config import settings
+from notification.services import email_service
+from notification.services.email_service import EmailRejected, EmailUnavailable
 from tests.conftest import COMPRA
 
 

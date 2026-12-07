@@ -1,4 +1,4 @@
-# app/services/sent.py
+# src/notification/services/sent.py
 """Qué correos ya salieron: Kafka puede entregar dos veces el mismo mensaje. Sin Redis se envía igual."""
 import logging
 from enum import Enum
@@ -6,7 +6,7 @@ from enum import Enum
 from redis.asyncio import Redis
 from redis.exceptions import RedisError
 
-from app.core.config import settings
+from notification.core.config import settings
 
 logger = logging.getLogger(__name__)
 
