@@ -1,4 +1,5 @@
-# app/core/telemetry.py — igual en todos los servicios en Python.
+# app/core/telemetry.py — igual en todos los servicios en Python, salvo que aquí no se instrumenta httpx: notification
+# no llama por HTTP a nadie (ni tiene httpx instalado) y la instrumentación dejaba un error en el log al arrancar.
 """
 Trazas con OpenTelemetry. Cada petición recibe un trace_id que sigue por HTTP y por Kafka en el encabezado W3C
 `traceparent`, sale en cada línea de log y vuelve al cliente en `X-Request-Id`. Con OTEL_EXPORTER_OTLP_ENDPOINT las
@@ -12,7 +13,6 @@ from typing import Any
 
 from opentelemetry import propagate, trace
 from opentelemetry.instrumentation.fastapi import FastAPIInstrumentor
-from opentelemetry.instrumentation.httpx import HTTPXClientInstrumentor
 from opentelemetry.sdk.resources import Resource
 from opentelemetry.sdk.trace import TracerProvider
 from opentelemetry.sdk.trace.export import BatchSpanProcessor
@@ -39,14 +39,13 @@ def setup_logging() -> None:
 
 
 def setup(app, service: str) -> None:
-    """Instrumenta la app (peticiones que llegan) y httpx (las que salen hacia otros servicios)."""
+    """Instrumenta la app (las peticiones que llegan)."""
     provider = TracerProvider(resource=Resource.create({"service.name": os.getenv("OTEL_SERVICE_NAME", service)}))
     if os.getenv("OTEL_EXPORTER_OTLP_ENDPOINT") or os.getenv("OTEL_EXPORTER_OTLP_TRACES_ENDPOINT"):
         from opentelemetry.exporter.otlp.proto.http.trace_exporter import OTLPSpanExporter
         provider.add_span_processor(BatchSpanProcessor(OTLPSpanExporter()))
     trace.set_tracer_provider(provider)
     FastAPIInstrumentor.instrument_app(app, excluded_urls="health,metrics")
-    HTTPXClientInstrumentor().instrument()
 
     @app.middleware("http")
     async def _request_id(request, call_next):

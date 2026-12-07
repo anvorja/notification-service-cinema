@@ -57,6 +57,8 @@ jobs:
         with:
           version: "0.13.13"
           enable-cache: true
+      - name: uv.lock al día con pyproject.toml
+        run: uv lock --check
       - name: Dependencias (exactamente las de uv.lock; Python según .python-version)
         run: uv sync --frozen
       - name: Compilar todo el código
