@@ -22,6 +22,7 @@ dependencies = [
 
 [dependency-groups]
 dev = [
+    "import-linter==2.17",
     "pytest==8.3.5",
     "pytest-cov==6.2.1",
     "ruff==0.13.0",
@@ -37,6 +38,7 @@ module-name = "notification"
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
+markers = ["architecture: reglas de arquitectura (capas, nombres)"]
 
 # Cobertura de las pruebas (pytest --cov). El CI falla por debajo del mínimo: 80 %, el de la guía de Python fuera del
 # dominio. Al pasar a la plantilla hexagonal, el dominio exigirá 90 % como en booking y payment.
@@ -48,3 +50,41 @@ source_pkgs = ["notification"]
 fail_under = 80
 show_missing = true
 skip_covered = true
+
+# Reglas de arquitectura (guía 10.8): `uv run lint-imports`, también en el CI. El código de antes de la plantilla
+# (core, kafka, services, main.py) todavía no entra en las capas: pasa a ellas flujo por flujo en el paso 4 de
+# MIGRACION-PYTHON.md, y cada módulo que migra sale de la lista de LEGADO de abajo. La lista solo se acorta.
+[tool.importlinter]
+root_package = "notification"
+include_external_packages = true
+
+[[tool.importlinter.contracts]]
+name = "Capas: app_service → infrastructure → domain.usecase → domain.model"
+type = "layers"
+layers = [
+    "notification.app_service",
+    "notification.infrastructure",
+    "notification.domain.usecase",
+    "notification.domain.model",
+]
+
+[[tool.importlinter.contracts]]
+name = "El dominio no conoce frameworks ni tecnología"
+type = "forbidden"
+source_modules = ["notification.domain"]
+forbidden_modules = [
+    "fastapi", "starlette", "pydantic", "pydantic_settings", "aiokafka", "redis", "aiosmtplib", "jinja2",
+    "opentelemetry", "jsonschema", "segno", "prometheus_fastapi_instrumentator",
+]
+
+[[tool.importlinter.contracts]]
+name = "Los entry points no usan los driven adapters (eso se conecta en app_service)"
+type = "forbidden"
+source_modules = ["notification.infrastructure.entry_points"]
+forbidden_modules = ["notification.infrastructure.driven_adapters"]
+
+[[tool.importlinter.contracts]]
+name = "LEGADO: lo nuevo no se apoya en el código de antes de la plantilla"
+type = "forbidden"
+source_modules = ["notification.domain", "notification.infrastructure", "notification.app_service"]
+forbidden_modules = ["notification.core", "notification.kafka", "notification.services", "notification.main"]

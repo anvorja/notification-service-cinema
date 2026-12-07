@@ -65,6 +65,8 @@ jobs:
         run: uv run --frozen python -m compileall -q src
       - name: La app carga (configuración e imports)
         run: uv run --frozen python -c "import notification.main"
+      - name: Reglas de arquitectura (import-linter, contratos en pyproject.toml)
+        run: uv run --frozen lint-imports
       - name: Pruebas (pytest)
         run: uv run --frozen pytest -q --cov --cov-report=term --cov-report=xml
       - name: Publicar cobertura
