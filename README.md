@@ -95,6 +95,23 @@ docker compose -f docker-compose.yml -f docker-compose.dev.yml up --build notifi
 
 `GET /health` reporta `degraded` si la tarea del consumer no está corriendo.
 
+## Arquitectura
+
+El servicio va pasando a la plantilla limpia (hexagonal) de la guía de Python, por pasos (`MIGRACION-PYTHON.md` en la
+documentación de conjunto). `src/notification/` tiene ya los paquetes de la plantilla —`domain/model`,
+`domain/usecase`, `infrastructure/` y `app_service/`— y el código de antes (`core/`, `kafka/`, `services/`, `main.py`)
+pasa a ellos flujo por flujo.
+
+Las reglas se comprueban en el CI:
+
+```bash
+uv run lint-imports                     # capas, dominio sin frameworks, y lo nuevo sin apoyarse en el código de antes
+uv run pytest -m architecture           # nombres del dominio y paquetes permitidos
+```
+
+Cuando un módulo de antes migra, se quita de las dos listas de legado (el contrato `LEGADO` en `pyproject.toml` y
+`LEGADO` en `tests/architecture/test_arquitectura.py`). Las listas solo se acortan.
+
 ## Pruebas
 
 `tests/` prueba lo que dice cada correo (compra, reembolso, contraseña), que los datos del cliente no inyecten HTML, cómo se clasifica cada error del servidor de correo, y la entrega: un correo por compra aunque Kafka repita el mensaje, reintentos con el correo caído, cola de errores, otra copia enviándolo y Redis caído. El servidor de correo y Kafka se simulan: nunca sale un correo de verdad.
