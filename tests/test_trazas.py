@@ -41,3 +41,11 @@ def test_la_cola_de_errores_sigue_la_traza(monkeypatch):
 
     [(topic, headers)] = enviados
     assert topic == "purchase.confirmed.dlq" and TRACE_ID in headers["traceparent"].decode()
+
+
+def test_instrumentar_la_app_no_deja_errores_en_el_log(caplog):
+    """notification no llama por HTTP a nadie: instrumentar httpx (que no tiene) dejaba un error al arrancar."""
+    from fastapi import FastAPI
+    with caplog.at_level("ERROR"):
+        telemetry.setup(FastAPI(), "notification-service")
+    assert [r.getMessage() for r in caplog.records if r.levelname == "ERROR"] == []
