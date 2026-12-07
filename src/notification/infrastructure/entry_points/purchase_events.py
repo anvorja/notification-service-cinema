@@ -10,7 +10,7 @@ from notification.domain.model.purchase import Movie, PurchaseConfirmation, Show
 from notification.domain.usecase.notify_purchase import NotifyPurchaseUseCase
 
 
-def _moment(value: str | None) -> datetime | None:
+def moment(value: str | None) -> datetime | None:
     try:
         return datetime.fromisoformat(value) if value else None
     except ValueError:
@@ -35,7 +35,7 @@ def purchase_from_event(event: dict[str, Any]) -> PurchaseConfirmation:
                   day=_day(event.get("show_date")), time=event.get("show_time"), format=event.get("show_format")),
         quantity=event["quantity"],
         total_amount=event["total_amount"],
-        purchased_at=_moment(event.get("purchase_created_at")),
+        purchased_at=moment(event.get("purchase_created_at")),
         payment_last_four=event["payment_last_four"],
         tickets=tuple(Ticket(code=str(t["code"]), seat=t["seat"], status=t["status"]) for t in event["tickets"]),
         transaction_id=event.get("transaction_id"),

@@ -6,12 +6,17 @@ from types import SimpleNamespace
 import aiosmtplib
 import pytest
 
-from notification.app_service.container import purchase_confirmed
+from notification.app_service.container import order_refunded, purchase_confirmed
 from notification.app_service.settings import settings
 from notification.domain.model.errors import MailRejected, MailUnavailable
 from notification.infrastructure.driven_adapters import smtp_mailer
 from notification.services import email_service
 from tests.conftest import COMPRA
+
+
+def reembolsar(evento):
+    """El flujo de reembolso completo: evento ya validado → dominio → caso de uso → adaptador SMTP."""
+    asyncio.run(order_refunded(evento))
 
 
 def comprar(evento):
@@ -76,10 +81,10 @@ def test_los_datos_del_cliente_no_inyectan_html(smtp):
 
 
 def test_reembolso(smtp):
-    asyncio.run(email_service.send_refund_confirmation({
-        "order_id": 41, "user_email": "ana@cinemaplus.co", "movie_title": "Dune", "quantity": 2,
-        "total_amount": 45700, "transaction_id": "wompi-123", "cancelled_at": "2026-12-05T15:00:00Z",
-    }))
+    reembolsar({
+        "order_id": 41, "user_id": 3, "user_email": "ana@cinemaplus.co", "movie_id": 12, "movie_title": "Dune",
+        "quantity": 2, "total_amount": 45700, "transaction_id": "wompi-123", "cancelled_at": "2026-12-05T15:00:00Z",
+    })
     cuerpo = html(smtp.mensajes[0])
     assert smtp.mensajes[0]["Subject"] == "Reembolso Procesado #41 - CinemaPlus"
     assert "$45.700 COP" in cuerpo and "05/12/2026" in cuerpo
@@ -155,7 +160,8 @@ def test_firma_cinemaplus_y_boton_a_mis_compras(smtp):
 
 
 def test_reembolso_y_contrasena_firman_cinemaplus(smtp):
-    asyncio.run(email_service.send_refund_confirmation({"order_id": 41, "user_email": "a@cinemaplus.co", "total_amount": 1}))
+    reembolsar({"order_id": 41, "user_id": 3, "user_email": "a@cinemaplus.co", "movie_id": 12, "quantity": 1,
+                "total_amount": 1})
     asyncio.run(email_service.send_password_reset_email({"user_email": "a@cinemaplus.co", "reset_token": "t"}))
     for msg in smtp.mensajes:
         assert "Cinema Tickets" not in html(msg) and "CinemaPlus" in html(msg)
@@ -171,3 +177,11 @@ def test_un_dato_de_la_pelicula_en_null_dice_na_y_no_none(smtp):
     comprar(COMPRA | {"movie_genre": None, "movie_duration": None, "movie_rating": None, "transaction_id": None})
     cuerpo = html(smtp.mensajes[0])
     assert "None" not in cuerpo and cuerpo.count("N/A") >= 4
+
+
+def test_reembolso_sin_nombre_ni_transaccion(smtp):
+    """Sin nombre dice «Cliente»; con la transacción en null, «N/A» (antes decía «None»)."""
+    reembolsar({"order_id": 41, "user_id": 3, "user_email": "a@cinemaplus.co", "movie_id": 12, "quantity": 1,
+                "total_amount": 1, "transaction_id": None})
+    cuerpo = html(smtp.mensajes[0])
+    assert "Cliente" in cuerpo and "None" not in cuerpo

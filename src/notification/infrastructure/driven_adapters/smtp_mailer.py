@@ -20,6 +20,7 @@ from jinja2 import Environment, FileSystemLoader, select_autoescape
 
 from notification.domain.model.errors import MailRejected, MailUnavailable
 from notification.domain.model.purchase import PurchaseConfirmation
+from notification.domain.model.refund import RefundConfirmation
 
 logger = logging.getLogger(__name__)
 
@@ -141,3 +142,21 @@ class SmtpMailer:
             purchases_url=f"{self._config.FRONTEND_URL}/profile/purchases",
         )
         await self.send(f"Confirmación de Compra #{purchase.order_id} - CinemaPlus", html, purchase.email, images)
+
+    async def send_refund_confirmation(self, refund: RefundConfirmation) -> None:
+        cancel_date, _ = bogota_date_and_time(refund.cancelled_at)
+        if refund.cancelled_at is None:
+            cancel_date = datetime.now().strftime("%d/%m/%Y")
+        html = templates.get_template("refund_confirmation.html").render(
+            customer_name="Cliente" if refund.customer_name is None else refund.customer_name,
+            order_id=refund.order_id,
+            movie_title="N/A" if refund.movie_title is None else refund.movie_title,
+            quantity=refund.quantity,
+            total_amount=format_currency(refund.total_amount),
+            transaction_id=refund.transaction_id or "N/A",
+            refund_id="N/A",  # booking no lo manda: no está en el schema de order.refunded
+            cancel_date=cancel_date,
+            support_email=self._config.SUPPORT_EMAIL,
+            year=datetime.now(BOGOTA).year,
+        )
+        await self.send(f"Reembolso Procesado #{refund.order_id} - CinemaPlus", html, refund.email)
