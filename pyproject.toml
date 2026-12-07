@@ -52,7 +52,7 @@ show_missing = true
 skip_covered = true
 
 # Reglas de arquitectura (guía 10.8): `uv run lint-imports`, también en el CI. El código de antes de la plantilla
-# (core, kafka, services, main.py) todavía no entra en las capas: pasa a ellas flujo por flujo en el paso 4 de
+# (main.py) todavía no entra en las capas: pasa a ellas flujo por flujo en el paso 4 de
 # MIGRACION-PYTHON.md, y cada módulo que migra sale de la lista de LEGADO de abajo. La lista solo se acorta.
 [tool.importlinter]
 root_package = "notification"
@@ -87,4 +87,4 @@ forbidden_modules = ["notification.infrastructure.driven_adapters"]
 name = "LEGADO: lo nuevo no se apoya en el código de antes de la plantilla"
 type = "forbidden"
 source_modules = ["notification.domain", "notification.infrastructure", "notification.app_service"]
-forbidden_modules = ["notification.core", "notification.kafka", "notification.services", "notification.main"]
+forbidden_modules = ["notification.main"]

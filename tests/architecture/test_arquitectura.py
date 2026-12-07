@@ -15,7 +15,7 @@ SUFIJOS_TECNICOS = ("dto", "request", "response", "schema", "data", "entity", "m
 TECNOLOGIAS = ("redis", "kafka", "smtp", "jinja", "fastapi", "http", "pydantic")
 PLANTILLA = {"domain", "infrastructure", "app_service"}
 # Código de antes de la plantilla: sale de aquí cuando migra (paso 4 de MIGRACION-PYTHON.md). La lista solo se acorta.
-LEGADO = {"core", "kafka", "services", "main.py"}
+LEGADO = {"main.py"}
 
 
 def _clases_del_dominio() -> list[str]:

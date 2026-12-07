@@ -1,7 +1,8 @@
-# src/notification/kafka/contracts.py — cada evento se valida contra el schema de su topic antes de procesarlo.
+# src/notification/infrastructure/entry_points/kafka/contracts.py — cada evento se valida contra el schema de su topic
+# antes de procesarlo.
 """
-Las copias de los schemas (src/notification/kafka/schemas) vienen de kafka-schemas-cinema: se actualizan allá con copias.py, no a
-mano aquí. Lector tolerante: se exigen los campos obligatorios, los tipos y los enums, pero un campo que no está en el
+Las copias de los schemas (schemas/, junto a este archivo) vienen de kafka-schemas-cinema: se actualizan allá con
+copias.py, no a mano aquí. Lector tolerante: se exigen los campos obligatorios, los tipos y los enums, pero un campo que no está en el
 schema se ignora, para que un productor pueda agregar uno opcional sin romper a quien todavía no lo conoce.
 """
 import json

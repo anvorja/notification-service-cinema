@@ -39,10 +39,10 @@ Contrato completo de cada evento (payload, productor, semántica): ver
 
 `auto_offset_reset="latest"` — al arrancar sin offsets previos no reenvía eventos históricos.
 
-**Cada evento se valida antes de procesarlo** contra el schema de su topic (`src/notification/kafka/contracts.py`). Si no lo
+**Cada evento se valida antes de procesarlo** contra el schema de su topic (`src/notification/infrastructure/entry_points/kafka/contracts.py`). Si no lo
 cumple, va a `<topic>.dlq` con el campo que falló, sin el valor recibido. Se ignoran los campos que el schema no
 conoce, para que un productor pueda agregar uno opcional sin romper este servicio. Las copias de
-`src/notification/kafka/schemas/` vienen de `kafka-schemas-cinema`: se actualizan allá con `python copias.py`, no a mano aquí.
+`src/notification/infrastructure/entry_points/kafka/schemas/` vienen de `kafka-schemas-cinema`: se actualizan allá con `python copias.py`, no a mano aquí.
 
 ## Envío masivo y fallos
 
@@ -99,8 +99,8 @@ docker compose -f docker-compose.yml -f docker-compose.dev.yml up --build notifi
 
 El servicio va pasando a la plantilla limpia (hexagonal) de la guía de Python, por pasos (`MIGRACION-PYTHON.md` en la
 documentación de conjunto). `src/notification/` tiene ya los paquetes de la plantilla —`domain/model`,
-`domain/usecase`, `infrastructure/` y `app_service/`— y el código de antes (`core/`, `kafka/`, `services/`, `main.py`)
-pasa a ellos flujo por flujo.
+`domain/usecase`, `infrastructure/` y `app_service/`—. Del código de antes solo queda `main.py`, que pasa a
+`app_service/` en su propio PR.
 
 Las reglas se comprueban en el CI:
 
@@ -160,7 +160,7 @@ Cada petición recibe un `trace_id` (OpenTelemetry) que sigue por HTTP y por Kaf
 Sale en cada línea de log (`trace_id=…`) y vuelve al cliente en `X-Request-Id`: con él se encuentra la misma compra en
 los logs de todos los servicios. Cada correo se envía dentro de la traza de la compra que lo pidió. Con
 `OTEL_EXPORTER_OTLP_TRACES_ENDPOINT` (lo pone `infra-cinema/docker-compose.monitoring.yml`) las trazas se envían a
-Jaeger; sin ella, el id igual viaja. Código en `src/notification/core/telemetry.py`.
+Jaeger; sin ella, el id igual viaja. Código en `src/notification/infrastructure/helpers/telemetry.py`.
 
 ## Flujo de trabajo: Gitflow
 

@@ -4,7 +4,8 @@ import asyncio
 import pytest
 from aiokafka.errors import CommitFailedError, KafkaConnectionError
 
-from notification.kafka import consumer
+from notification.app_service.settings import settings
+from notification.infrastructure.entry_points.kafka.consumer import RETRY_SECONDS, EventConsumer
 from tests.conftest import Mensaje
 
 
@@ -44,44 +45,46 @@ class ConsumidorFalso:
         self.detenido = True
 
 
-def entregas(monkeypatch, esperas):
-    """Simula _deliver: cada offset espera lo indicado (0 = enviado)."""
+def consumidor(monkeypatch, esperas=None, kafka=None) -> EventConsumer:
+    """Un EventConsumer cuya entrega solo dice cuánto esperar por offset (0 = enviado), sin correo ni Redis."""
+    c = EventConsumer(settings, deliver=None, handlers={}, kafka_consumer=kafka or (lambda *_a, **_k: None))
+
     async def entregar(msg):
-        return esperas.get(msg.offset, 0)
-    monkeypatch.setattr(consumer, "_deliver", entregar)
+        return (esperas or {}).get(msg.offset, 0)
+    monkeypatch.setattr(c, "deliver", entregar)
+    return c
 
 
 def test_un_correo_que_falla_deja_la_particion_en_ese_mensaje(monkeypatch):
-    entregas(monkeypatch, {1: consumer._RETRY_DELAY_SECONDS})
+    c = consumidor(monkeypatch, {1: RETRY_SECONDS})
     lote = {"p0": [Mensaje("purchase.confirmed", {}, offset=o) for o in (0, 1, 2)]}
     falso = ConsumidorFalso(particiones={"p0"})
 
-    espera = asyncio.run(consumer._deliver_batch(falso, lote))
+    espera = asyncio.run(c.deliver_batch(falso, lote))
 
-    assert espera == consumer._RETRY_DELAY_SECONDS
+    assert espera == RETRY_SECONDS
     assert falso.vuelve_a == [("p0", 1)]
 
 
 def test_una_particion_que_ya_no_es_suya_no_se_mueve(monkeypatch):
-    entregas(monkeypatch, {0: consumer._RETRY_DELAY_SECONDS})
+    c = consumidor(monkeypatch, {0: RETRY_SECONDS})
     falso = ConsumidorFalso(particiones=set())
 
-    asyncio.run(consumer._deliver_batch(falso, {"p0": [Mensaje("purchase.confirmed", {}, offset=0)]}))
+    asyncio.run(c.deliver_batch(falso, {"p0": [Mensaje("purchase.confirmed", {}, offset=0)]}))
 
     assert falso.vuelve_a == []
 
 
 def test_una_confirmacion_rechazada_no_tumba_el_consumidor():
-    asyncio.run(consumer._commit(ConsumidorFalso(fallar_commit=True)))
+    asyncio.run(EventConsumer.commit(ConsumidorFalso(fallar_commit=True)))
 
 
 def test_el_consumidor_confirma_cada_lote_y_se_detiene_al_cancelar(monkeypatch):
-    entregas(monkeypatch, {})
     falso = ConsumidorFalso(lotes=[{"p0": [Mensaje("purchase.confirmed", {}, offset=0)]}], particiones={"p0"})
-    monkeypatch.setattr(consumer, "AIOKafkaConsumer", lambda *_a, **_k: falso)
+    c = consumidor(monkeypatch, kafka=lambda *_a, **_k: falso)
 
     with pytest.raises(asyncio.CancelledError):
-        asyncio.run(consumer._run_consumer("grupo", ["purchase.confirmed"]))
+        asyncio.run(c.run("grupo", ["purchase.confirmed"]))
 
     assert falso.commits == 2  # el punto de partida y el lote
     assert falso.detenido
@@ -96,11 +99,12 @@ def test_si_el_consumidor_cae_se_reinicia(monkeypatch):
         if caidas:
             raise caidas.pop(0)
 
-    monkeypatch.setattr(consumer.settings, "KAFKA_BOOTSTRAP_SERVERS", "kafka:9092")
-    monkeypatch.setattr(consumer, "_RESTART_DELAY_SECONDS", 0)
-    monkeypatch.setattr(consumer, "_run_consumer", correr)
+    monkeypatch.setattr(settings, "KAFKA_BOOTSTRAP_SERVERS", "kafka:9092")
+    c = consumidor(monkeypatch)
+    c.restart_seconds = 0
+    monkeypatch.setattr(c, "run", correr)
 
-    asyncio.run(consumer._supervise("grupo", ["purchase.confirmed"]))
+    asyncio.run(c.supervise("grupo", ["purchase.confirmed"]))
 
     assert len(llamadas) == 3
 
@@ -122,7 +126,7 @@ def test_con_el_consumidor_vivo_la_salud_esta_bien(monkeypatch):
     async def consumir_para_siempre():
         await asyncio.Event().wait()
 
-    monkeypatch.setattr(main, "start_consumers", consumir_para_siempre)
+    monkeypatch.setattr(main.consumer, "start", consumir_para_siempre)
 
     async def arrancar_y_preguntar():
         async with main.lifespan(main.app):

@@ -3,10 +3,10 @@ import json
 
 import pytest
 
-from notification.kafka import consumer
-from notification.kafka.contracts import InvalidEvent, _SCHEMAS, checked, known_topics
+from notification.app_service.container import consumer
+from notification.infrastructure.entry_points.kafka.contracts import InvalidEvent, _SCHEMAS, checked, known_topics
 
-TOPICS = sorted(consumer._SENDERS)
+TOPICS = sorted(consumer.handlers)
 
 
 def _ejemplo(nodo: dict):
