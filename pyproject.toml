@@ -1,0 +1,47 @@
+[project]
+name = "notification-service"
+version = "0.1.0"
+description = "Correos de CinemaPlus: boletas con QR, reembolsos y recuperación de contraseña"
+requires-python = ">=3.12,<3.13"
+dependencies = [
+    "aiokafka==0.11.0",
+    "aiosmtplib==5.1.3",
+    "fastapi==0.165.1",
+    "jinja2==3.1.6",
+    "jsonschema==4.26.0",
+    "opentelemetry-exporter-otlp-proto-http==1.46.1",
+    "opentelemetry-instrumentation-fastapi==0.67b1",
+    "opentelemetry-instrumentation-httpx==0.67b1",
+    "opentelemetry-sdk==1.46.1",
+    "prometheus-fastapi-instrumentator==8.1.0",
+    "pydantic-settings==2.10.1",
+    "python-dotenv==1.2.4",
+    "redis==5.0.8",
+    "segno==1.6.6",
+    "uvicorn==0.35.0",
+]
+
+[dependency-groups]
+dev = [
+    "pytest==8.3.5",
+    "pytest-cov==6.2.1",
+    "ruff==0.13.0",
+]
+
+[tool.uv]
+# Todavía no es un paquete instalable: el código vive en app/ y se pasa a src/ en el paso 2 (MIGRACION-PYTHON.md).
+package = false
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+
+# Cobertura de las pruebas (pytest --cov). El CI falla por debajo del mínimo: 80 %, el de la guía de Python fuera del
+# dominio. Al pasar a la plantilla hexagonal, el dominio exigirá 90 % como en booking y payment.
+[tool.coverage.run]
+branch = true
+source = ["app"]
+
+[tool.coverage.report]
+fail_under = 80
+show_missing = true
+skip_covered = true

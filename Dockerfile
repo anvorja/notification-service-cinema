@@ -1,16 +1,26 @@
+# syntax=docker/dockerfile:1
+# Dependencias con uv, exactamente las de uv.lock. El entorno queda en /opt/venv y no en /app/.venv: en desarrollo,
+# docker-compose.dev.yml monta el repositorio sobre /app y lo taparía.
+FROM python:3.12-slim AS build
+COPY --from=ghcr.io/astral-sh/uv:0.13.13 /uv /bin/
+ENV UV_COMPILE_BYTECODE=1 UV_LINK_MODE=copy UV_PYTHON_DOWNLOADS=never UV_PROJECT_ENVIRONMENT=/opt/venv
+WORKDIR /app
+COPY pyproject.toml uv.lock .python-version ./
+RUN --mount=type=cache,target=/root/.cache/uv \
+    uv sync --frozen --no-dev --no-install-project
+
 FROM python:3.12-slim
 
 ENV PYTHONDONTWRITEBYTECODE=1 \
-    PYTHONUNBUFFERED=1
+    PYTHONUNBUFFERED=1 \
+    PATH="/opt/venv/bin:$PATH"
 
 WORKDIR /app
 
 # Parches de seguridad de Debian que la imagen base aún no trae. Sin compilador: todas las dependencias traen wheel.
 RUN apt-get update && apt-get upgrade -y --no-install-recommends && rm -rf /var/lib/apt/lists/*
 
-COPY requirements.txt .
-RUN pip install --no-cache-dir -r requirements.txt
-
+COPY --from=build /opt/venv /opt/venv
 COPY app/ ./app/
 
 RUN adduser --disabled-password --gecos "" appuser

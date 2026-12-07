@@ -80,10 +80,13 @@ Kafka, Redis y el servidor SMTP. No llama por HTTP a otro microservicio ni a ser
 
 ## Correr en local
 
+Las dependencias se manejan con [uv](https://docs.astral.sh/uv/): `pyproject.toml` las declara y `uv.lock` fija
+todas, también las indirectas. Para añadir una: `uv add <paquete>==<versión>` (o `uv add --dev …`), nunca con pip.
+
 ```bash
 # Standalone (requiere Kafka accesible y las credenciales en .env)
-pip install -r requirements.txt
-uvicorn app.main:app --reload --port 8001
+uv sync                     # crea .venv con exactamente lo de uv.lock (Python según .python-version)
+uv run uvicorn app.main:app --reload --port 8001
 
 # Como parte del stack completo
 cd ../infra-cinema
@@ -100,11 +103,11 @@ Corren contra un Redis desechable, que se vacía en cada prueba:
 
 ```bash
 docker run -d --rm --name pruebas-redis -p 127.0.0.1:56379:6379 redis:7-alpine
-pip install -r requirements-dev.txt
-TEST_REDIS_URL=redis://localhost:56379/15 pytest -q
+uv sync
+TEST_REDIS_URL=redis://localhost:56379/15 uv run pytest -q
 ```
 
-Con `--cov` al final se mide la cobertura, ramas incluidas (`.coveragerc`). El CI la exige: mínimo 80 %, y publica
+Con `--cov` al final se mide la cobertura, ramas incluidas (`[tool.coverage]` en `pyproject.toml`). El CI la exige: mínimo 80 %, y publica
 `coverage.xml` como artefacto «cobertura».
 
 Ignoran `REDIS_URL`, las credenciales de correo y el `.env`, y usan `TEST_REDIS_URL`: nunca tocan el Redis de
