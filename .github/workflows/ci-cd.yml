@@ -34,13 +34,12 @@ jobs:
     timeout-minutes: 5
     steps:
       - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: astral-sh/setup-uv@v6
         with:
-          python-version: "3.12"
-      - name: Ruff (reglas en ruff.toml)
-        run: |
-          pip install ruff==0.13.0
-          ruff check --output-format=github .
+          version: "0.13.13"
+          enable-cache: true
+      - name: Ruff (reglas en ruff.toml; versión fijada en el grupo dev de pyproject.toml)
+        run: uv run --frozen ruff check --output-format=github .
 
   quality:
     name: Calidad y build
@@ -54,18 +53,18 @@ jobs:
         options: --health-cmd "redis-cli ping" --health-interval 2s --health-timeout 5s --health-retries 20
     steps:
       - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: astral-sh/setup-uv@v6
         with:
-          python-version: "3.12"
-          cache: pip
-      - name: Dependencias
-        run: pip install -r requirements-dev.txt
+          version: "0.13.13"
+          enable-cache: true
+      - name: Dependencias (exactamente las de uv.lock; Python según .python-version)
+        run: uv sync --frozen
       - name: Compilar todo el código
-        run: python -m compileall -q app
+        run: uv run --frozen python -m compileall -q app
       - name: La app carga (configuración e imports)
-        run: python -c "import app.main"
+        run: uv run --frozen python -c "import app.main"
       - name: Pruebas (pytest)
-        run: pytest -q --cov --cov-report=term --cov-report=xml
+        run: uv run --frozen pytest -q --cov --cov-report=term --cov-report=xml
       - name: Publicar cobertura
         if: always()
         uses: actions/upload-artifact@v4
